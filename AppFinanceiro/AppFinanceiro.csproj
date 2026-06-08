@@ -1,0 +1,43 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows7.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon>ExibirDados\Imagens\ControleFinanceiro.ico</ApplicationIcon>
+  </PropertyGroup>
+	
+  <ItemGroup>
+    <Content Include="ExibirDados\Imagens\ControleFinanceiro.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FontAwesome.Sharp" Version="6.6.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.8" />
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.142" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="ExibirDados\Imagens\Aposentado.png" />
+    <Resource Include="ExibirDados\Imagens\SetaVoltar.png" />
+    <Resource Include="ExibirDados\Imagens\BancoDeDados.png" />
+    <Resource Include="ExibirDados\Imagens\Calendario.png" />
+    <Resource Include="ExibirDados\Imagens\DespesaIcone.png" />
+    <Resource Include="ExibirDados\Imagens\PaginaInicialGrafico.jpg" />
+    <Resource Include="ExibirDados\Imagens\IconeCasa.png" />
+    <Resource Include="ExibirDados\Imagens\InvestimentoIcone.png" />
+    <Resource Include="ExibirDados\Imagens\Logo.png" />
+    <Resource Include="ExibirDados\Imagens\PastaTurquesa.png" />
+    <Resource Include="ExibirDados\Imagens\PoupancaIcone.png" />
+    <Resource Include="ExibirDados\Imagens\ReceitaIcone.png" />
+    <Resource Include="ExibirDados\Imagens\SairAplicativo.png" />
+	<Resource Include="ExibirDados\Imagens\CategoriaSubcategoria.png" />
+	<Resource Include="ExibirDados\Imagens\RelatorioConsulta.png" />	  
+	<Resource Include="ExibirDados\Imagens\FecharMenuAtivo.png" />
+	<Resource Include="ExibirDados\Imagens\FecharMenuMouseOver.png" />
+	<Resource Include="ExibirDados\Imagens\HamburguerAtivo.png" />
+	<Resource Include="ExibirDados\Imagens\HamburguerMouseOver.png" />
+  </ItemGroup>
+</Project>

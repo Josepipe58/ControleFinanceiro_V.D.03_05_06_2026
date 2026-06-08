@@ -1,0 +1,18 @@
+﻿<Application x:Class="AppFinanceiro.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:AppFinanceiro">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+
+                <ResourceDictionary Source="/ExibirDados/Dicionarios/Botoes.xaml"/>
+                <ResourceDictionary Source="/ExibirDados/Dicionarios/DataGrids.xaml"/>
+                <ResourceDictionary Source="/ExibirDados/Dicionarios/EstilosGerais.xaml"/>
+                <ResourceDictionary Source="/ExibirDados/Dicionarios/TextBoxesETextBlocks.xaml"/>
+                <ResourceDictionary Source="/ExibirDados/Dicionarios/Cores.xaml"/>
+                
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

@@ -1,0 +1,126 @@
+﻿<UserControl x:Class="AppFinanceiro.ExibirDados.Views.AposentadoriaView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:AppFinanceiro.ExibirDados.ViewModels.Aposentadorias"
+             xmlns:b="http://schemas.microsoft.com/xaml/behaviors" mc:Ignorable="d" 
+             Margin="-5 0 -5 0" Background="{DynamicResource CorDeFundo_03}"
+             xml:lang="pt-BR" d:DesignHeight="800" d:DesignWidth="1570">
+
+    <UserControl.DataContext>
+        <local:AposentadoriaViewModel/>
+    </UserControl.DataContext>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="225"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <!--| Rótulos |-->
+                <Label Content="G E R E N C I A R  A P O S E N T A D O R I A S" Margin="550,0,0,0"
+                       Style="{DynamicResource LabelGerenciarDados}"/>
+
+                <Label Content="Código" Style="{DynamicResource LabelTransparente}" Margin="25,75,0,0"/>
+
+                <Label Content="Valor do Ano Anterior" Style="{DynamicResource LabelTransparente}" Margin="340,75,0,0"/>
+
+                <Label Content="Data" Style="{DynamicResource LabelTransparente}" Margin="115,75,0,0"/>
+
+                <Label Content="IndiceDoAumento" Style="{DynamicResource LabelTransparente}" Margin="560,75,0,0"/>
+
+                <Label Content="Valor do Aumento" Style="{DynamicResource LabelTransparente}" Margin="750,75,0,0"/>
+
+                <Label Content="Atualizar Valor" Style="{DynamicResource LabelTransparente}" Margin="950,75,0,0"/>
+
+                <Label Content="Valor da Aposentadoria" Style="{DynamicResource LabelTransparente}" Margin="1135,75,0,0"/>
+
+                <!--| Rótulo de Separação |-->
+                <Label Style="{DynamicResource LabelGradiente}"/>
+
+                <!--| TextBoxes |-->
+                <TextBox x:Name="TxtId" Width="70" Style="{DynamicResource TxtBrancoEBordaAzul}" Margin="30,105,0,0"
+                         Text="{Binding AposentadoriaModel.Id, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <TextBox Style="{DynamicResource TextBoxRoxo}" Margin="565,105,0,0" Width="170" Height="40"
+                         Text="{Binding AposentadoriaModel.IndiceDoAumento, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                    <b:Interaction.Triggers>
+                        <b:EventTrigger EventName="KeyDown">
+                            <b:InvokeCommandAction Command="{Binding ComandoCalcularReajusteAposentadoria}" 
+                                                   PassEventArgsToCommand="True"/>
+                        </b:EventTrigger>
+                    </b:Interaction.Triggers>
+                </TextBox>
+
+                <TextBox x:Name="TxtValorDoAumento" Style="{DynamicResource TextBoxRoxo}" Margin="760,105,0,0" Width="170" Height="40"
+                         Text="{Binding AposentadoriaModel.ValorDoAumento, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <TextBox Style="{DynamicResource TextBoxRoxo}" Margin="955,105,0,0" Width="170" Height="40"
+                         Text="{Binding AposentadoriaModel.AtualizarValor, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                    <b:Interaction.Triggers>
+                        <b:EventTrigger EventName="KeyDown">
+                            <b:InvokeCommandAction Command="{Binding ComandoAtualizarReajusteAposentadoria}" 
+                                                   PassEventArgsToCommand="True"/>
+                        </b:EventTrigger>
+                    </b:Interaction.Triggers>
+                </TextBox>
+
+                <TextBox Width="215" Style="{DynamicResource TxtBrancoEBordaAzul}" Margin="1145,105,0,0" Height="40"
+                         Text="{Binding AposentadoriaModel.ValorDoBeneficio, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, 
+                         StringFormat=\{0:C2\}}"/>
+
+                <!--| Calendário |-->
+                <DatePicker x:Name="DtpData" Margin="120,105,0,0" Style="{DynamicResource CalendarioDatePicker}"
+                            Text="{Binding AposentadoriaModel.Data, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <!--| ComboBox de Categorias |-->
+                <ComboBox Style="{DynamicResource ComboBoxRoxo}" Height="40" Width="200" Margin="345,105,0,0"
+                          Text="{Binding AposentadoriaModel.ValorAnoAnterior, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                          ItemsSource="{Binding ListaDeAposentadorias}" DisplayMemberPath="ValorDoBeneficio" SelectedValuePath="Id"                              
+                          SelectedIndex="0" />
+
+                <!--| Botões |-->
+                <Button Content="Adicionar" Command="{Binding ComandoAdicionarAposentadoria}" Style="{StaticResource BtnRoxoArredondado}"
+                        Margin="30,170,0,0"/>
+
+                <Button Content="Editar" Command="{Binding ComandoEditarAposentadoria}" Style="{StaticResource BtnRoxoArredondado}" 
+                        Margin="210,170,0,0"/>
+
+                <Button Content="Excluir" Command="{Binding ComandoExcluirAposentadoria}" Style="{StaticResource BtnRoxoArredondado}" 
+                        Margin="380,170,0,0"/>
+
+                <Button Content="Atualizar" Command="{Binding ComandoAtualizarAposentadoria}" Style="{StaticResource BtnRoxoArredondado}" 
+                        Margin="550,170,0,0"/>
+            </Grid>
+            
+            <Grid Grid.Row="1">
+                <!--| DataGrid |-->
+                <DataGrid x:Name="DtgDados" Style="{StaticResource DtgDadosAzulEscuro}" IsReadOnly="True" Margin="10"
+                          ItemsSource="{Binding ListaDeAposentadorias}" Grid.Row="2">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Código" Binding="{Binding Id, StringFormat=\{0:D4\}}" Width="100"
+                                            ElementStyle="{StaticResource CentralizarNumeros}"/>
+                        <DataGridTextColumn Header="Data" Binding="{Binding Data, StringFormat=\{0:dd/MM/yyyy\}}" Width="160"/>
+                        <DataGridTextColumn Header="Índice do Aumento(%)" Binding="{Binding IndiceDoAumento, StringFormat=\{0:N2\} %}" Width="230"
+                                            ElementStyle="{StaticResource CentralizarNumeros}"/>
+                        <DataGridTextColumn Header="Valor do Aumento" Binding="{Binding ValorDoAumento, StringFormat=\{0:C2\}}" Width="210"
+                                            ElementStyle="{StaticResource CentralizarNumeros}"/>
+                        <DataGridTextColumn Header="Atualizar Valor" Binding="{Binding AtualizarValor, StringFormat=\{0:C2\}}" Width="150"
+                                            ElementStyle="{StaticResource CentralizarNumeros}"/>
+                        <DataGridTextColumn Header="Valor da Aposentadoria" Binding="{Binding ValorDoBeneficio, StringFormat=\{0:C2\}}" Width="220"
+                                            ElementStyle="{StaticResource CentralizarNumeros}"/>
+                    </DataGrid.Columns>
+                    <b:Interaction.Triggers>
+                        <b:EventTrigger EventName="MouseDoubleClick">
+                            <b:InvokeCommandAction Command="{Binding ComandoDuploClickAposentadoria}" 
+                                                   CommandParameter="{Binding SelectedItem, ElementName=DtgDados}" />
+                        </b:EventTrigger>
+                    </b:Interaction.Triggers>
+                </DataGrid>
+            </Grid>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

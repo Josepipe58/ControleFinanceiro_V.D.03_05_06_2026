@@ -1,0 +1,151 @@
+﻿<UserControl x:Class="AppFinanceiro.ExibirDados.Views.Relatorios.RelatorioDespesaView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:AppFinanceiro.ExibirDados.ViewModels.Relatorios"
+             mc:Ignorable="d" Margin="-5 0 -5 0" Background="{DynamicResource CorDeFundo_03}"
+             xml:lang="pt-BR" d:DesignHeight="890" d:DesignWidth="1560">
+
+    <UserControl.DataContext>
+        <local:RelatorioDespesaViewModel/>
+    </UserControl.DataContext>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">        
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="180"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <!--| Seta para voltar ao Menu de Consultas e Relatórios |-->
+                <RadioButton Command="{Binding DataContext.ComandoVoltarParaSubMenuDeRelatoriosEConsultas, RelativeSource={RelativeSource 
+                             FindAncestor, AncestorType={x:Type Window}}}" Tag="{DynamicResource RadioButtonSetaVoltar}"
+                             Style="{StaticResource RadioButtonSetaVoltar}"/>
+
+                <!--| Rótulos |-->
+                <Label Content="R E L A T Ó R I O  D E  D E S P E S A S" Style="{DynamicResource LabelGerenciarDados}" 
+                       Margin="530,10,0,0"/>
+
+                <Label Content="Voltar ---&gt; Menu de Consultas e Relatórios" Style="{DynamicResource LabelTransparente}"
+                       Margin="75,20,0,0"/>
+
+                <Label Content="Selecione o Ano---&gt;" Style="{DynamicResource LabelTransparente}" FontSize="20" 
+                       Foreground="White" Margin="75,125,0,0"/>
+
+                <Label Content="José Euripedes Honório" Style="{DynamicResource LabelTransparente}" FontFamily="Segoe Print" 
+                       Foreground="White" Margin="1100,150,0,0"/>
+
+                <!--| Rótulo de Separação |-->
+                <Label Style="{DynamicResource LabelGradiente}"/>
+
+                <!--| ComboBox de Anos |-->
+                <ComboBox Name="CbxAno" Style="{DynamicResource ComboBoxRoxo}" Width="160"
+                          Text="{Binding AnoModel.AnoDoCadastro, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                          SelectedItem="{Binding FiltrarDespesaPorAno, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                          ItemsSource="{Binding AnoModel.ListaDeAnos}" DisplayMemberPath="AnoDoCadastro" SelectedValuePath="Id"
+                          SelectedIndex="0" Margin="275,120,0,0" Height="40"/>
+
+                <!--| Botões |-->
+                <Button Content="Atualizar" Style="{DynamicResource BtnRoxoArredondado}" Margin="455,120,0,0"
+                        Command="{Binding ComandoAtualizarRelatorios}"/>
+            </Grid>     
+            
+            <Grid Grid.Row="1">
+                <!--| Rótulos |-->
+                <Label Content="DESPESAS GERAIS" Style="{DynamicResource LabelAzulMarinho}" HorizontalAlignment="Stretch" 
+                       Margin="0,15,0,0" Padding="600,0,0,0"/>
+
+                <Label Content="DESPESAS NORMAIS" Style="{DynamicResource LabelAzulMarinho}" HorizontalAlignment="Stretch" 
+                       Margin="0,170,0,0" Padding="580,0,0,0"/>
+
+                <Label Content="DESPESAS EXTRAS" Style="{DynamicResource LabelAzulMarinho}" HorizontalAlignment="Stretch" 
+                       Margin="0,330,0,0" Padding="580,0,0,0"/>
+
+                <Label Content="CARIDADE" Style="{DynamicResource LabelAzulMarinho}" HorizontalAlignment="Stretch"
+                       Margin="0,490,0,0" Padding="610,0,0,0"/>
+
+                <!--|===================================| Relatório de Despesas Gerais |=====================================================|-->
+                <DataGrid Style="{DynamicResource DtgValoresAzulMarinho}" ItemsSource="{Binding ListaDeDespesasGerais}" Height="85" 
+                          Margin="0,45,0,0" HorizontalAlignment="Stretch">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Janeiro" Binding="{Binding Janeiro, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Fevereiro" Binding="{Binding Fevereiro, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Março" Binding="{Binding Marco, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Abril" Binding="{Binding Abril, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Maio" Binding="{Binding Maio, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Junho" Binding="{Binding Junho, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Julho" Binding="{Binding Julho, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Agôsto" Binding="{Binding Agosto, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Setembro" Binding="{Binding Setembro, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Outubro" Binding="{Binding Outubro, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Novembro" Binding="{Binding Novembro, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Dezembro" Binding="{Binding Dezembro, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Total Ano" Binding="{Binding TotalAno, StringFormat=\{0:C2\}}" Width="140"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <!--|===================================| Relatório de Despesas Normais |=======================================================|-->
+                <DataGrid Style="{DynamicResource DtgValoresAzulMarinho}" ItemsSource="{Binding ListaDeDespesasNormais}" Height="85" 
+                          HorizontalAlignment="Stretch" Margin="0,200,0,0">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Janeiro" Binding="{Binding Janeiro, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Fevereiro" Binding="{Binding Fevereiro, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Março" Binding="{Binding Marco, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Abril" Binding="{Binding Abril, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Maio" Binding="{Binding Maio, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Junho" Binding="{Binding Junho, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Julho" Binding="{Binding Julho, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Agôsto" Binding="{Binding Agosto, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Setembro" Binding="{Binding Setembro, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Outubro" Binding="{Binding Outubro, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Novembro" Binding="{Binding Novembro, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Dezembro" Binding="{Binding Dezembro, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Total Ano" Binding="{Binding TotalAno, StringFormat=\{0:C2\}}" Width="140"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <!--|===================================| Relatório de Despesas Extra |=======================================================|-->
+                <DataGrid Style="{DynamicResource DtgValoresAzulMarinho}" ItemsSource="{Binding ListaDeDespesasExtras}" Height="85" 
+                          Margin="0,360,0,0" HorizontalAlignment="Stretch">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Janeiro" Binding="{Binding Janeiro, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Fevereiro" Binding="{Binding Fevereiro, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Março" Binding="{Binding Marco, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Abril" Binding="{Binding Abril, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Maio" Binding="{Binding Maio, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Junho" Binding="{Binding Junho, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Julho" Binding="{Binding Julho, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Agôsto" Binding="{Binding Agosto, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Setembro" Binding="{Binding Setembro, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Outubro" Binding="{Binding Outubro, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Novembro" Binding="{Binding Novembro, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Dezembro" Binding="{Binding Dezembro, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Total Ano" Binding="{Binding TotalAno, StringFormat=\{0:C2\}}" Width="140"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <!--|===================================| Relatório de Despesas de Caridade |====================================================|-->
+                <DataGrid Style="{DynamicResource DtgValoresAzulMarinho}" ItemsSource="{Binding ListaDeDespesasDeCaridade}" Height="85" 
+                          Margin="0,520,0,0" HorizontalAlignment="Stretch">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Janeiro" Binding="{Binding Janeiro, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Fevereiro" Binding="{Binding Fevereiro, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Março" Binding="{Binding Marco, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Abril" Binding="{Binding Abril, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Maio" Binding="{Binding Maio, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Junho" Binding="{Binding Junho, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Julho" Binding="{Binding Julho, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Agôsto" Binding="{Binding Agosto, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Setembro" Binding="{Binding Setembro, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Outubro" Binding="{Binding Outubro, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Novembro" Binding="{Binding Novembro, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Dezembro" Binding="{Binding Dezembro, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Total Ano" Binding="{Binding TotalAno, StringFormat=\{0:C2\}}" Width="140"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

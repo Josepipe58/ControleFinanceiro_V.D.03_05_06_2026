@@ -1,0 +1,177 @@
+﻿<UserControl x:Class="AppFinanceiro.ExibirDados.Views.InvestimentoView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:AppFinanceiro.ExibirDados.ViewModels.Investimentos"
+             xmlns:b="http://schemas.microsoft.com/xaml/behaviors" mc:Ignorable="d"
+             Background="{DynamicResource CorDeFundo_03}" Margin="-5 0 -5 0"
+             xml:lang="pt-BR" d:DesignHeight="980" d:DesignWidth="1560">
+    
+    <UserControl.DataContext>
+        <local:InvestimentoViewModel/>
+    </UserControl.DataContext>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="240"/>
+                <RowDefinition Height="90"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <!--| Rótulos |-->
+                <Label Content="G E R E N C I A R  I N V E S T I M E N T O" Margin="520,10,0,0"
+                       Style="{DynamicResource LabelGerenciarDados}"/>
+
+                <Label Content="Código" Style="{DynamicResource LabelTransparente}" Margin="15,75,0,0"/>
+
+                <Label Content="Valor" Style="{DynamicResource LabelTransparente}" Margin="95,75,0,0"/>
+
+                <Label Content="Data" Style="{DynamicResource LabelTransparente}" Margin="240,75,0,0"/>
+
+                <Label Content="Ano" Style="{DynamicResource LabelTransparente}" Margin="455,75,0,0"/>
+
+                <Label Content="Tipo" Style="{DynamicResource LabelTransparente}" Margin="585,75,0,0"/>
+
+                <Label Content="Nome da Categoria" Style="{DynamicResource LabelTransparente}" Margin="760,75,0,0"/>
+
+                <Label Content="Nome da Subcategoria" Style="{DynamicResource LabelTransparente}" Margin="760,160,0,0"/>
+
+                <Label Content="Saldo da Carteira" Style="{DynamicResource LabelTransparente}" Margin="1110,80,0,0"/>
+
+                <Label Content="Saldo da Poupança" Style="{DynamicResource LabelTransparente}" Margin="1110,165,0,0"/>
+
+                <Label Content="Saldo de Investimentos" Style="{DynamicResource LabelTransparente}" Margin="1320,80,0,0"/>
+
+                <Label Content="Saldo Total" Style="{DynamicResource LabelTransparente}" Margin="1320,165,0,0"/>
+
+                <!--| Rótulo de Separação |-->
+                <Label Style="{DynamicResource LabelGradiente}"/>
+
+                <!--| TextBox |-->
+                <TextBox Width="70" Style="{DynamicResource TxtBrancoEBordaAzul}" Margin="20,100,0,0"
+                         Text="{Binding InvestimentoModel.Id, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <TextBox Width="135" Style="{DynamicResource TxtBrancoEBordaAzul}" Margin="100,100,0,0"
+                         Text="{Binding InvestimentoModel.Valor, Mode=TwoWay}">
+                    <b:Interaction.Triggers>
+                        <b:EventTrigger EventName="KeyDown">
+                            <b:InvokeCommandAction Command="{Binding ComandoDeFormatarValor}" PassEventArgsToCommand="True" />
+                        </b:EventTrigger>
+                    </b:Interaction.Triggers>
+                </TextBox>
+
+                <TextBox Width="200" Style="{DynamicResource TextBoxRoxo}" Margin="1115,105,0,0"
+                         Text="{Binding SaldoFinanceiroModel.SaldoDaCarteira, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged,
+                         StringFormat= \{0:C2\}}"/>
+
+                <TextBox Style="{DynamicResource TextBoxRoxo}" Margin="1115,190,0,0" Width="200"
+                         Text="{Binding SaldoFinanceiroModel.SaldoDaPoupanca, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged,
+                         StringFormat= \{0:C2\}}"/>
+
+                <TextBox Style="{DynamicResource TextBoxRoxo}" Margin="1325,105,0,0" Width="200"
+                         Text="{Binding SaldoFinanceiroModel.SaldoDeInvestimento, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged,
+                         StringFormat= \{0:C2\}}"/>
+
+                <TextBox Style="{DynamicResource TextBoxRoxo}" Margin="1325,190,0,0" Width="200"
+                         Text="{Binding SaldoFinanceiroModel.SaldoTotal, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged,
+                         StringFormat= \{0:C2\}}"/>
+
+                <!--| Calendário |-->
+                <DatePicker Margin="245,100,0,0" Style="{DynamicResource CalendarioDatePicker}" 
+                            Text="{Binding InvestimentoModel.Data, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <!--| ComboBox de Anos |-->
+                <ComboBox Style="{DynamicResource ComboBoxRoxo}" Height="40" Width="120" Margin="460,100,0,0"
+                          Text="{Binding AnoModel.AnoDoCadastro, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                          SelectedItem="{Binding FiltrarInvestimentoPorAno, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                          ItemsSource="{Binding AnoModel.ListaDeAnos}" DisplayMemberPath="AnoDoCadastro" SelectedValuePath="Id"
+                          SelectedIndex="0"/>
+
+                <!--| ComboBox Tipos de Operação |-->
+                <ComboBox Style="{DynamicResource ComboBoxRoxo}" Height="40" Width="165" Margin="590,100,0,0"
+                          Text="{Binding InvestimentoModel.Tipo, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                          ItemsSource="{Binding OperacoesInvestimento}" SelectedIndex="0" VerticalAlignment="Top"/>
+
+                <!--| ComboBox de Categorias |-->
+                <ComboBox Style="{DynamicResource ComboBoxRoxo}" Height="40" Width="340" Margin="765,100,0,0"
+                          Text="{Binding InvestimentoModel.NomeCategoria, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                          ItemsSource="{Binding CategoriaModel.ListaDeCategorias}" DisplayMemberPath="NomeCategoria" SelectedValuePath="Id"
+                          SelectedItem="{Binding CategoriaSelecionada, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                          SelectedIndex="0"/>
+
+                <!--| ComboBox de Subcategorias |-->
+                <ComboBox Style="{DynamicResource ComboBoxRoxo}" Height="40" Width="340" Margin="765,185,0,0"
+                          Text="{Binding InvestimentoModel.NomeSubcategoria, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                          ItemsSource="{Binding SubcategoriaModel.ListaDeSubcategorias}" DisplayMemberPath="NomeSubcategoria" SelectedValuePath="Id"
+                          SelectedIndex="{Binding SubcategoriaModel.IndiceSelecionadoSubcategoria, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+
+                <!--| Botões |-->
+                <Button Content="Adicionar" Command="{Binding ComandoAdicionarInvestimento}" Style="{StaticResource BtnRoxoArredondado}"
+                        Margin="20,185,0,0"/>
+
+                <Button Content="Editar" Command="{Binding ComandoEditarInvestimento}" Style="{StaticResource BtnRoxoArredondado}" 
+                        Margin="190,185,0,0"/>
+
+                <Button Content="Excluir" Command="{Binding ComandoExcluirInvestimento}" Style="{StaticResource BtnRoxoArredondado}" 
+                        Margin="360,185,0,0"/>
+
+                <Button Content="Atualizar" Command="{Binding ComandoAtualizarInvestimento}" Style="{StaticResource BtnRoxoArredondado}" 
+                        Margin="530,185,0,0"/>
+            </Grid>
+
+            <Grid Grid.Row="1" Margin="0 10 0 0">
+                <!--| Título - Data Grid de Valores |-->
+                <Label Content="Saldo de Investimentos - Mensal e Anual" Style="{DynamicResource LabelTransparente}" 
+                       BorderThickness="1" BorderBrush="White" Padding="550,0,0,0" HorizontalAlignment="Stretch"/>
+
+                <!--| DataGrid de Valores[Investimentos Gerais] |-->
+                <DataGrid Style="{DynamicResource DtgValoresAzulMarinho}" ItemsSource="{Binding ListaSaldoTotalInvestimento}" 
+                          Margin="0,30,0,0" HorizontalAlignment="Stretch">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Janeiro" Binding="{Binding Janeiro, StringFormat=\{0:C2\}}" Width="115"/>
+                        <DataGridTextColumn Header="Fevereiro" Binding="{Binding Fevereiro, StringFormat=\{0:C2\}}" Width="115"/>
+                        <DataGridTextColumn Header="Março" Binding="{Binding Marco, StringFormat=\{0:C2\}}" Width="115"/>
+                        <DataGridTextColumn Header="Abril" Binding="{Binding Abril, StringFormat=\{0:C2\}}" Width="115"/>
+                        <DataGridTextColumn Header="Maio" Binding="{Binding Maio, StringFormat=\{0:C2\}}" Width="115"/>
+                        <DataGridTextColumn Header="Junho" Binding="{Binding Junho, StringFormat=\{0:C2\}}" Width="115"/>
+                        <DataGridTextColumn Header="Julho" Binding="{Binding Julho, StringFormat=\{0:C2\}}" Width="115"/>
+                        <DataGridTextColumn Header="Agôsto" Binding="{Binding Agosto, StringFormat=\{0:C2\}}" Width="115"/>
+                        <DataGridTextColumn Header="Setembro" Binding="{Binding Setembro, StringFormat=\{0:C2\}}" Width="115"/>
+                        <DataGridTextColumn Header="Outubro" Binding="{Binding Outubro, StringFormat=\{0:C2\}}" Width="115"/>
+                        <DataGridTextColumn Header="Novembro" Binding="{Binding Novembro, StringFormat=\{0:C2\}}" Width="115"/>
+                        <DataGridTextColumn Header="Dezembro" Binding="{Binding Dezembro, StringFormat=\{0:C2\}}" Width="115"/>
+                        <DataGridTextColumn Header="Total Ano" Binding="{Binding TotalAno, StringFormat=\{0:C2\}}" Width="130"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+
+            <Grid Grid.Row="2">
+                <!--| DataGrid |-->
+                <DataGrid x:Name="DtgDados" Style="{StaticResource DtgDadosAzulEscuro}" Margin="0,5,0,0" Height="630"
+                          ItemsSource="{Binding ListaDeInvestimentos}" IsReadOnly="True" Cursor="Hand">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Código" Binding="{Binding Id, StringFormat=\{0:D4\}}" Width="100"
+                                            ElementStyle="{StaticResource CentralizarNumeros}"/>
+                        <DataGridTextColumn Header="Nome da Categoria" Binding="{Binding NomeCategoria}" Width="280"
+                                             ElementStyle="{StaticResource CentralizarStrings}"/>
+                        <DataGridTextColumn Header="Nome da Subcategoria" Binding="{Binding NomeSubcategoria}" Width="350"
+                                            ElementStyle="{StaticResource CentralizarStrings}"/>
+                        <DataGridTextColumn Header="Valor" Binding="{Binding Valor, StringFormat=\{0:C2\}}" Width="180"
+                                            ElementStyle="{StaticResource CentralizarValores}"/>
+                        <DataGridTextColumn Header="Data" Binding="{Binding Data, StringFormat=\{0:dd/MM/yyyy\}}" Width="150"/>
+                    </DataGrid.Columns>
+                    <b:Interaction.Triggers>
+                        <b:EventTrigger EventName="MouseDoubleClick">
+                            <b:InvokeCommandAction Command="{Binding ComandoDuploClickInvestimento}" 
+                                                   CommandParameter="{Binding SelectedItem, ElementName=DtgDados}" />
+                        </b:EventTrigger>
+                    </b:Interaction.Triggers>
+                </DataGrid>
+            </Grid>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

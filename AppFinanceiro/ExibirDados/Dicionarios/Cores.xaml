@@ -1,0 +1,73 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp">
+
+    <!--| Cores do Painel |-->
+    <SolidColorBrush x:Key="CorFundoMenu" Color="#FF021507"/>
+    <SolidColorBrush x:Key="CorMouseOverMenu" Color="#FF5328CC"/>
+    <SolidColorBrush x:Key="CorMenuAtivo" Color="#FF481F73"/>
+
+    <!--| Cores dos Ícones do Menu |-->
+    <SolidColorBrush x:Key="Cor01" Color="White"/>
+    <SolidColorBrush x:Key="Cor02" Color="#4ADAEC"/>
+    <SolidColorBrush x:Key="Cor03" Color="#FF10E63A"/>
+    <SolidColorBrush x:Key="Cor04" Color="#FFC047"/>
+    <SolidColorBrush x:Key="Cor05" Color="#FFFD7400"/>
+    <SolidColorBrush x:Key="Cor06" Color="#FFC50FEF"/>
+    <SolidColorBrush x:Key="Cor07" Color="#FFE2DD6E"/>
+    <SolidColorBrush x:Key="Cor08" Color="#FBA1AA"/>
+    <SolidColorBrush x:Key="Cor09" Color="#07F3C0"/>
+    <SolidColorBrush x:Key="Cor10" Color="#FFF7D807"/>
+    <SolidColorBrush x:Key="Cor11" Color="#FFEF114E"/>
+    <SolidColorBrush x:Key="Cor12" Color="#FF2330B0"/>
+    <SolidColorBrush x:Key="Cor13" Color="#462AD8"/>
+
+    <!--| Cor da Fonte(Foreground) |-->
+    <SolidColorBrush x:Key="CorDaFonte_01" Color="White"/>
+    <SolidColorBrush x:Key="CorDaFonte_02" Color="Black"/>
+    <SolidColorBrush x:Key="CorDaFonte_03" Color="#FF1729E0"/>
+
+    <!--| Ponto de Inserção de Texto(CaretBrush) |-->
+    <SolidColorBrush x:Key="PontoDeInsercao_01" Color="White"/>
+    <SolidColorBrush x:Key="PontoDeInsercao_02" Color="#FF0E1580"/> 
+
+    <!--| Cores de Fundo(Background) |-->
+    <SolidColorBrush x:Key="CorDeFundo_01" Color="#FF2A1A79"/>
+    <SolidColorBrush x:Key="CorDeFundo_02" Color="#FF462EB9"/>
+    <SolidColorBrush x:Key="CorDeFundo_03" Color="#1C0E49"/>
+    <SolidColorBrush x:Key="CorDeFundo_04" Color="Transparent"/>
+    <SolidColorBrush x:Key="CorDeFundo_05" Color="#462AD8"/> 
+    <SolidColorBrush x:Key="CorDeFundo_06" Color="White"/>
+
+    <!--| Cor da Borda(BorderBrush) |-->
+    <SolidColorBrush x:Key="CorDaBorda_01" Color="White"/>
+    <SolidColorBrush x:Key="CorDaBorda_02" Color="Transparent"/>
+    <SolidColorBrush x:Key="CorDaBorda_03" Color="#FF10F1D8"/>
+    <SolidColorBrush x:Key="CorDaBorda_04" Color="#FF1729E0"/>
+
+    <!--| Cor Gradiente da Borda(LinearGradientBrush) |-->
+    <!--| Não mudar essas cores senão vai dar erro. |-->
+    <Color x:Key="CorGradiente_01">#6D2FFF</Color>
+    <Color x:Key="CorGradiente_02">#FB539B</Color>
+    <Color x:Key="CorGradiente_03">#836EFB</Color>
+    <Color x:Key="CorGradiente_04">#FF0AE5F0</Color>
+    <Color x:Key="CorGradiente_05">#FF1F0EEA</Color>
+    <Color x:Key="CorGradiente_06">#FF09F7C6</Color>
+    
+
+    <!--| Cor do Mouse Over do Botão(IsMouseOver) |-->
+    <SolidColorBrush x:Key="CorMouseOverBotao" Color="#FF5611AB"/>
+
+    <!--| Cor do Botão Focado(IsFocused) |-->
+    <SolidColorBrush x:Key="CorBotaoFocado" Color="#FF7B3BF3"/>
+
+    <!--| Cores de Fundo da Linha(RowBackground) |-->
+    <SolidColorBrush x:Key="CorDeFundoLinha_01" Color="Transparent"/>
+    <SolidColorBrush x:Key="CorDeFundoLinha_02" Color="#1C0E49"/>
+
+    <!--| Cor de linhas de grade horizontal(HorizontalGridLinesBrush) |-->
+    <SolidColorBrush x:Key="CorDeLinhasDeGradeHorizontal_01" Color="White"/>
+
+    <!--| Cor de linhas de grade vertical(VerticalGridLinesBrush) |-->
+    <SolidColorBrush x:Key="CorDeLinhasDeGradeVertical_01" Color="White"/>   
+</ResourceDictionary>

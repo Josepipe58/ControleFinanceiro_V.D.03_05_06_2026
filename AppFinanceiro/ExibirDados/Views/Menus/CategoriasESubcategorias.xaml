@@ -1,0 +1,49 @@
+﻿<UserControl x:Class="AppFinanceiro.ExibirDados.Views.Menus.CategoriasESubcategorias"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:AppFinanceiro.ExibirDados.Views.Menus"
+             mc:Ignorable="d" d:DesignHeight="800" d:DesignWidth="1200">
+
+    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+        
+        <Border Background="{DynamicResource CorDeFundo_03}" CornerRadius="10">
+            <Grid>
+                <!--| Titulo das Categorias e Subcategorias |-->
+                <TextBlock Text="Categorias e Subcategorias" FontSize="30" Foreground="#DDDDDD" Margin="530,110,0,0" 
+                           HorizontalAlignment="Left" VerticalAlignment="Top"/>
+
+                <TextBlock Text="Categorias e Subcategorias de Despesa" FontSize="30" Foreground="#DDDDDD" 
+                           Margin="440,320,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+
+                <TextBlock Text="Categorias e Subcategorias de Finança" FontSize="30" Foreground="#DDDDDD" 
+                           Margin="445,530,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+                <!--| Consultas |-->
+                <RadioButton Content="Categorias" Style="{StaticResource RadionButtonPastaTurquesa}" Margin="390,170,0,0"
+                             Command="{Binding Path=DataContext.ComandoCategoria, RelativeSource={RelativeSource FindAncestor, 
+                             AncestorType={x:Type Window}}}" Width="290" Height="120" Cursor="Hand"/>
+
+                <RadioButton Content="Subcategorias" Width="290" Style="{StaticResource RadionButtonPastaTurquesa}" Margin="720,170,0,0"
+                             Command="{Binding Path=DataContext.ComandoSubcategoria, RelativeSource={RelativeSource FindAncestor, 
+                             AncestorType={x:Type Window}}}" Height="120" Cursor="Hand"/>
+
+                <RadioButton Content="Categorias de Despesa" Width="290" Style="{StaticResource RadionButtonPastaTurquesa}" Margin="390,380,0,0"
+                             Command="{Binding DataContext.ComandoCategoriasDespesa, RelativeSource={RelativeSource FindAncestor, 
+                             AncestorType={x:Type Window}}}" Height="120" Cursor="Hand"/>
+
+                <RadioButton Content="Subcategorias de Despesa" Width="290" Style="{StaticResource RadionButtonPastaTurquesa}" Margin="720,380,0,0"
+                             Command="{Binding DataContext.ComandoSubcategoriasDespesa, RelativeSource={RelativeSource FindAncestor, 
+                             AncestorType={x:Type Window}}}" Height="120" Cursor="Hand"/>
+
+                <RadioButton Content="Categorias de Finança" Width="290" Style="{StaticResource RadionButtonPastaTurquesa}" Margin="390,590,0,0"
+                             Command="{Binding DataContext.ComandoCategoriasFinanca, RelativeSource={RelativeSource FindAncestor, 
+                             AncestorType={x:Type Window}}}" Height="120" Cursor="Hand"/>
+
+                <RadioButton Content="Subcategorias de Finança" Width="290" Style="{StaticResource RadionButtonPastaTurquesa}" Margin="720,590,0,0"
+                             Command="{Binding DataContext.ComandoSubcategoriasFinanca, RelativeSource={RelativeSource FindAncestor, 
+                             AncestorType={x:Type Window}}}" Height="120" Cursor="Hand"/>
+            </Grid>
+        </Border>
+    </ScrollViewer>
+</UserControl>

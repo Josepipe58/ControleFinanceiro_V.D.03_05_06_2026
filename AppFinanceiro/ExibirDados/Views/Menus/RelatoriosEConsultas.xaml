@@ -1,0 +1,47 @@
+﻿<UserControl x:Class="AppFinanceiro.ExibirDados.Views.Menus.RelatoriosEConsultas"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:AppFinanceiro.ExibirDados.Views.Menus"
+             mc:Ignorable="d" d:DesignHeight="800" d:DesignWidth="1200">
+
+    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+        <Border Background="{DynamicResource CorDeFundo_03}" CornerRadius="10">
+            <Grid>
+                <!--| Titulo das Categorias e Subcategorias |-->
+                <TextBlock Text="Controle Financeiro - Relatórios" FontSize="30" Foreground="#DDDDDD" Margin="450,120,0,0" 
+                           HorizontalAlignment="Left" VerticalAlignment="Top"/>
+
+                <TextBlock Text="Controle Financeiro - Consultas" FontSize="30" Foreground="#DDDDDD" Margin="450,450,0,0" 
+                           HorizontalAlignment="Left" VerticalAlignment="Top"/>
+
+                <!--| Relatórios |-->
+                <RadioButton Content="Relatorio de Despesas" Style="{StaticResource RadionButtonPastaTurquesa}" Margin="360,170,0,0"
+                             Command="{Binding Path=DataContext.ComandoRelatorioDespesas, RelativeSource={RelativeSource FindAncestor, 
+                             AncestorType={x:Type Window}}}" Width="290" Height="120"/>
+
+                <RadioButton Content="Relatorio da Poupança" Width="290" Style="{StaticResource RadionButtonPastaTurquesa}" Margin="700,170,0,0"
+                             Command="{Binding Path=DataContext.ComandoRelatorioPoupanca, RelativeSource={RelativeSource FindAncestor, 
+                             AncestorType={x:Type Window}}}" Height="120"/>
+
+                <RadioButton Content="Relatorio de Receitas" Width="290" Style="{StaticResource RadionButtonPastaTurquesa}" Margin="360,313,0,0"
+                             Command="{Binding Path=DataContext.ComandoRelatorioReceitas, RelativeSource={RelativeSource FindAncestor, 
+                             AncestorType={x:Type Window}}}" Height="120"/>
+
+                <RadioButton Content="Relatorio de Investimentos" Width="290" Style="{StaticResource RadionButtonPastaTurquesa}" Margin="700,313,0,0"
+                             Command="{Binding Path=DataContext.ComandoRelatorioInvestimentos, RelativeSource={RelativeSource FindAncestor, 
+                             AncestorType={x:Type Window}}}" Height="120"/>
+
+                <!--| Consultas |-->
+                <RadioButton Content="Consultar Despesas" Width="290" Style="{StaticResource RadionButtonPastaTurquesa}" Margin="360,503,0,0"
+                             Command="{Binding DataContext.ComandoConsultarDespesas, RelativeSource={RelativeSource FindAncestor, 
+                             AncestorType={x:Type Window}}}" Height="120"/>
+
+                <RadioButton Content="Consultar Finanças" Width="290" Style="{StaticResource RadionButtonPastaTurquesa}" Margin="700,503,0,0"
+                             Command="{Binding DataContext.ComandoConsultarFinancas, RelativeSource={RelativeSource FindAncestor, 
+                             AncestorType={x:Type Window}}}" Height="120"/>
+            </Grid>
+        </Border>
+    </ScrollViewer>
+</UserControl>

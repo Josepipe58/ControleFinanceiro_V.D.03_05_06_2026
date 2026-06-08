@@ -1,0 +1,82 @@
+﻿<UserControl x:Class="AppFinanceiro.ExibirDados.Views.Categorias.CategoriaFinancaView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:AppFinanceiro.ExibirDados.ViewModels.Consultas.CategoriasFinancas"
+             xmlns:b="http://schemas.microsoft.com/xaml/behaviors" mc:Ignorable="d" Margin="-5 0 -5 0" 
+             Background="{DynamicResource CorDeFundo_03}" xml:lang="pt-BR" d:DesignHeight="800" d:DesignWidth="1300">
+
+    <UserControl.DataContext>
+        <local:CategoriaFinancaViewModel/>
+    </UserControl.DataContext>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="260"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <!--| Seta para voltar ao Menu de Consultas e Relatórios |-->
+                <RadioButton Command="{Binding DataContext.ComandoVoltarParaSubMenuDeCategoriasESubcategorias, RelativeSource={RelativeSource 
+                             FindAncestor, AncestorType={x:Type Window}}}" Tag="{DynamicResource RadioButtonSetaVoltar}"
+                             Style="{StaticResource RadioButtonSetaVoltar}"/>
+
+                <!--| Rótulos |-->
+                <Label Content="G E R E N C I A R  C A T E G O R I A S  D E  F I N A N Ç A S" 
+                       Style="{DynamicResource LabelGerenciarDados}" Margin="470,10,0,0" />
+
+                <Label Content="Voltar &gt; Menu de Categorias e Subcategorias" Style="{DynamicResource LabelTransparente}" 
+                       Margin="65,20,0,0"/>
+
+                <Label Content="Código" Style="{DynamicResource LabelTransparente}" Margin="40,115,0,0" />
+
+                <Label Content="Nome da Categoria" Style="{DynamicResource LabelTransparente}" Margin="215,115,0,0"/>
+
+                <!--| Rótulo de Separação |-->
+                <Label Style="{DynamicResource LabelGradiente}"/>
+
+                <!--| TextBoxes |-->
+                <TextBox x:Name="TxtId" Width="80" Style="{DynamicResource TxtBrancoEBordaAzul}" Margin="115,110,0,0"
+                         Text="{Binding CategoriaFinancaModel.Id, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <TextBox x:Name="TxtCategoria" Width="300" Style="{DynamicResource TxtBrancoEBordaAzul}" Margin="395,110,0,0"
+                         Text="{Binding CategoriaFinancaModel.NomeCategoria, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <!--| Botões |-->
+                <Button Content="Adicionar" Command="{Binding ComandoAdicionarCategoriaFinanca}" Style="{StaticResource BtnRoxoArredondado}" 
+                        Margin="40,190,0,0"/>
+
+                <Button Content="Editar" Command="{Binding ComandoEditarCategoriaFinanca}" Style="{StaticResource BtnRoxoArredondado}" 
+                        Margin="210,190,0,0"/>
+                
+                <Button Content="Excluir" Command="{Binding ComandoExcluirCategoriaFinanca}" Style="{StaticResource BtnRoxoArredondado}" 
+                        Margin="380,190,0,0"/>
+
+                <Button Content="Atualizar" Command="{Binding ComandoAtualizarCategoriaFinanca}" Style="{StaticResource BtnRoxoArredondado}" 
+                        Margin="550,190,0,0"/>
+            </Grid>
+
+            <Grid  Grid.Row="1">
+                <!--| DataGrid |-->
+                <DataGrid x:Name="DtgDados" Style="{StaticResource DtgDadosAzulEscuro}" Margin="0,10,0,0" IsReadOnly="True"
+                          ItemsSource="{Binding CategoriaFinancaModel.ListaDeCategoriasFinanca, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Código" Binding="{Binding Id, StringFormat=\{0:D4\}}" Width="100" 
+                                            ElementStyle="{StaticResource CentralizarNumeros}"/>
+                        <DataGridTextColumn Header="Nome da Categoria" Binding="{Binding NomeCategoria}" Width="250" 
+                                            ElementStyle="{StaticResource CentralizarStrings}"/>
+                    </DataGrid.Columns>
+                    <b:Interaction.Triggers>
+                        <b:EventTrigger EventName="MouseDoubleClick">
+                            <b:InvokeCommandAction Command="{Binding ComandoDuploClickCategoriaFinanca}" 
+                                                   CommandParameter="{Binding SelectedItem, ElementName=DtgDados}" />
+                        </b:EventTrigger>
+                    </b:Interaction.Triggers>
+                </DataGrid>
+            </Grid>            
+        </Grid>
+    </ScrollViewer>
+</UserControl>

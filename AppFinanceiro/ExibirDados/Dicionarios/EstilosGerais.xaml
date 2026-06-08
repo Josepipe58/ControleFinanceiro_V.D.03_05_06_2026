@@ -1,0 +1,416 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp">
+    
+    <!--===============================| Diretório de Imagens home_page.jpg |==========================================================-->
+    <ImageBrush x:Key="PaginaInicial" ImageSource="/ExibirDados/Imagens/PaginaInicialGrafico.jpg" Stretch="Fill"/>
+    
+    <!--===============================| MenuLateral |=================================================================================-->
+    <DataTemplate x:Key="MenuLateral">
+        <Border Background="{DynamicResource CorDeFundo_03}" CornerRadius="10" BorderThickness="1" Margin="5 5 0 5">
+            <Border.BorderBrush>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="{DynamicResource CorGradiente_01}" Offset="0"/>
+                    <GradientStop Color="{DynamicResource CorGradiente_02}" Offset="0.5"/>
+                    <GradientStop Color="{DynamicResource CorGradiente_03}" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.BorderBrush>
+            <StackPanel Margin="5">
+                
+                <!--| Logo |-->
+                <StackPanel Orientation="Horizontal" Height="35" Margin="0,20,0,20">
+
+                    <Image Source="/ExibirDados/Recursos/Imagens/Logo.png" Height="40" Width="45" HorizontalAlignment="Left"/>
+
+                    <TextBlock Text="CONTROLE FINANCEIRO" Foreground="{DynamicResource CorDaFonte_01}"
+                               FontSize="20" FontFamily="Montserrat" FontWeight="Medium" Margin="-10,0,0,0"
+                               VerticalAlignment="Center" HorizontalAlignment="Left" Width="NaN" />
+
+                    <TextBlock Text="{Binding DataAtual}" Foreground="{DynamicResource CorDaFonte_01}"
+                               FontSize="20" FontFamily="Montserrat" FontWeight="Medium" Margin="10,0,0,0"
+                               VerticalAlignment="Center" Background="{x:Null}" HorizontalAlignment="Left" Width="NaN" />
+                </StackPanel>
+
+                <!--| Menu de Botões |-->
+                <StackPanel Margin="0,40,0,0">
+                    <RadioButton Style="{DynamicResource RadioButtonMenu}" Tag="{DynamicResource Cor01}" Command="{Binding ComandoPaginaInicial}">
+                        <StackPanel Orientation="Horizontal">
+                            <fa:IconImage Icon="Home" Style="{DynamicResource IconeDoBotaoDoMenu}"/>
+                            <TextBlock Text="Página Inicial" Style="{DynamicResource TextoDoBotaoDoMenu}" Margin="-8,12,0,0"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton Style="{DynamicResource RadioButtonMenu}" Tag="{DynamicResource Cor02}" Command="{Binding ComandoDespesa}">
+                        <StackPanel Orientation="Horizontal">
+                            <fa:IconImage Icon="CartShopping" Style="{DynamicResource IconeDoBotaoDoMenu}"/>
+                            <TextBlock Text="Despesas" Style="{DynamicResource TextoDoBotaoDoMenu}"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton Style="{DynamicResource RadioButtonMenu}" Tag="{DynamicResource Cor03}" Command="{Binding ComandoPoupanca}">
+                        <StackPanel Orientation="Horizontal">
+                            <fa:IconImage Icon="SackDollar" Style="{DynamicResource IconeDoBotaoDoMenu}"/>
+                            <TextBlock Text="Poupança" Style="{DynamicResource TextoDoBotaoDoMenu}"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton Style="{DynamicResource RadioButtonMenu}" Tag="{DynamicResource Cor04}" Command="{Binding ComandoReceita}">
+                        <StackPanel Orientation="Horizontal">
+                            <fa:IconImage Icon="BrazilianRealSign" Style="{DynamicResource IconeDoBotaoDoMenu}"/>
+                            <TextBlock Text="Receitas" Style="{DynamicResource TextoDoBotaoDoMenu}"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton Style="{DynamicResource RadioButtonMenu}" Tag="{DynamicResource Cor05}" Command="{Binding ComandoInvestimento}">
+                        <StackPanel Orientation="Horizontal">
+                            <fa:IconImage Icon="MoneyBillTrendUp" Style="{DynamicResource IconeDoBotaoDoMenu}"/>
+                            <TextBlock Text="Investimentos" Style="{DynamicResource TextoDoBotaoDoMenu}"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton Style="{DynamicResource RadioButtonMenu}" Tag="{DynamicResource Cor06}" Command="{Binding ComandoAposentadoria}">
+                        <StackPanel Orientation="Horizontal">
+                            <!-- Substitui fa:IconImage (que espera um enum de ícone) por Image para usar um arquivo PNG -->
+                            <Image Source="/ExibirDados/Imagens/Aposentado.png" Width="40" Height="40" Margin="30,0,10,0" 
+                                   Style="{DynamicResource IconeRadioButtonMenuImagem}"/>
+                            <TextBlock Text="Aposentadoria" Style="{DynamicResource TextoDoBotaoDoMenu}"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton Style="{DynamicResource RadioButtonMenu}" Tag="{DynamicResource Cor07}" 
+                                 Command="{Binding ComandoSubMenuDeCategoriasESubcategorias}">
+                        <StackPanel Orientation="Horizontal">
+                            <!-- Substitui fa:IconImage (que espera um enum de ícone) por Image para usar um arquivo PNG -->
+                            <Image Source="/ExibirDados/Imagens/CategoriaSubcategoria.png" Margin="30,0,20,0" 
+                                   Style="{DynamicResource IconeRadioButtonMenuImagem}"/>
+                            <TextBlock Text="Categorias e Subcategorias" Style="{DynamicResource TextoDoBotaoDoMenu}"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton Style="{DynamicResource RadioButtonMenu}" Tag="{DynamicResource Cor08}" 
+                                 Command="{Binding ComandoSubMenuDeRelatoriosEConsultas}">
+                        <StackPanel Orientation="Horizontal">
+                            <!-- Substitui fa:IconImage (que espera um enum de ícone) por Image para usar um arquivo PNG -->
+                            <Image Source="/ExibirDados/Imagens/RelatorioConsulta.png" Margin="30,0,20,0" 
+                                   Style="{DynamicResource IconeRadioButtonMenuImagem}"/>
+                            <TextBlock Text="Relatórios e Consultas" Style="{DynamicResource TextoDoBotaoDoMenu}"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton Style="{DynamicResource RadioButtonMenu}" Tag="{DynamicResource Cor09}" Command="{Binding ComandoAno}">
+                        <StackPanel Orientation="Horizontal">
+                            <!-- Substitui fa:IconImage (que espera um enum de ícone) por Image para usar um arquivo PNG -->
+                            <Image Source="/ExibirDados/Imagens/Calendario.png" Margin="30,0,20,0" 
+                                   Style="{DynamicResource IconeRadioButtonMenuImagem}"/>
+                            <TextBlock Text="Adicionar Ano" Style="{DynamicResource TextoDoBotaoDoMenu}"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton Style="{DynamicResource RadioButtonMenu}" Tag="{DynamicResource Cor10}" Command="{Binding ComandoBancoDados}">
+                        <StackPanel Orientation="Horizontal">
+                            <!-- Substitui fa:IconImage (que espera um enum de ícone) por Image para usar um arquivo PNG -->
+                            <Image Source="/ExibirDados/Imagens/BancoDeDados.png" Margin="30,0,20,0" 
+                                   Style="{DynamicResource IconeRadioButtonMenuImagem}"/>
+                            <TextBlock Text="Banco de Dados" Style="{DynamicResource TextoDoBotaoDoMenu}"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton Style="{DynamicResource RadioButtonMenu}" Tag="{DynamicResource Cor11}" Command="{Binding ComandoSairAplicativo}">
+                        <StackPanel Orientation="Horizontal">
+                            <!-- Substitui fa:IconImage (que espera um enum de ícone) por Image para usar um arquivo PNG -->
+                            <Image Source="/ExibirDados/Imagens/SairAplicativo.png" Margin="30,0,20,0" 
+                                   Style="{DynamicResource IconeRadioButtonMenuImagem}"/>
+                            <TextBlock Text="Sair do Aplicativo" Style="{DynamicResource TextoDoBotaoDoMenu}"/>
+                        </StackPanel>
+                    </RadioButton>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+    
+    <!--===============================| IconeDoBotaoDoMenu(Imagem de Ícone) |=========================================================-->
+    <Style x:Key="IconeDoBotaoDoMenu" TargetType="{x:Type fa:IconImage}">
+        <Setter Property="Foreground" Value="{Binding Path=Tag, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+        <Setter Property="Width" Value="30"/>
+        <Setter Property="Height" Value="30"/>
+        <Setter Property="Margin" Value="30,0,20,0"/>
+    </Style>
+
+    <!-- Estilo simples para imagens de ícone (quando usar imagens em vez de fa:IconImage) -->
+    <Style x:Key="IconeRadioButtonMenuImagem" TargetType="{x:Type Image}">
+        <Setter Property="Width" Value="30"/>
+        <Setter Property="Height" Value="30"/>
+        <Setter Property="Margin" Value="0,0,20,0"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+    </Style>
+    
+    <!--===============================| LabelGerenciarDados |=========================================================================-->
+    <Style x:Key="LabelGerenciarDados" TargetType="{x:Type Label}">
+        <Setter Property="FontSize" Value="28"/>
+        <Setter Property="Foreground" Value="{DynamicResource CorDaFonte_01}"/>
+        <Setter Property="Background" Value="{DynamicResource CorDeFundo_04}"/>
+        <Setter Property="Padding" Value="10 0 0 0"/>
+        <Setter Property="Height" Value="35"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="VerticalAlignment" Value="Top"/>
+    </Style>
+    
+    <!--===============================| LabelTransparente |===========================================================================-->
+    <Style x:Key="LabelTransparente" TargetType="{x:Type Label}">
+        <Setter Property="FontSize" Value="18"/>
+        <Setter Property="Foreground" Value="{DynamicResource CorDaFonte_01}"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Background" Value="{DynamicResource CorDeFundo_04}"/>
+        <Setter Property="Padding" Value="10 0 0 0"/>
+        <Setter Property="Height" Value="35"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="VerticalAlignment" Value="Top"/>
+    </Style>
+    
+    <!--===============================| LabelAzulMarinho |============================================================================-->
+    <Style x:Key="LabelAzulMarinho" TargetType="{x:Type Label}">
+        <Setter Property="FontSize" Value="20"/>
+        <Setter Property="Foreground" Value="{DynamicResource CorDaFonte_01}"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Background" Value="{DynamicResource CorDeFundo_03}"/>
+        <Setter Property="BorderThickness" Value="0 1 0 0"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource CorDaBorda_01}"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="VerticalAlignment" Value="Top"/>
+    </Style>
+    
+    <!--===============================| LabelGradiente |==============================================================================-->
+    <Style x:Key="LabelGradiente" TargetType="{x:Type Label}">
+        <Setter Property="VerticalAlignment" Value="Bottom"/>
+        <Setter Property="Height" Value="1"/>
+        <Setter Property="Background">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="{DynamicResource CorGradiente_01}" Offset="0"/>
+                    <GradientStop Color="{DynamicResource CorGradiente_02}" Offset="0.5"/>
+                    <GradientStop Color="{DynamicResource CorGradiente_03}" Offset="1"/>
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    
+    <!--===============================| CalendarioDatePicker |========================================================================-->
+    <Style x:Key="CalendarioDatePicker" TargetType="{x:Type DatePicker}">
+        <Setter Property="FontSize" Value="18"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Foreground" Value="{DynamicResource CorDaFonte_01}"/>
+        <Setter Property="SelectedDateFormat" Value="Short"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="VerticalAlignment" Value="Top"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type DatePicker}">
+                    <Border BorderThickness="1" Background="{DynamicResource CorDeFundo_06}" Height="30" Width="205">
+                        <Grid x:Name="PART_Root" HorizontalAlignment="Center" VerticalAlignment="Stretch" 
+                              Background="{DynamicResource CorDeFundo_06}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="PART_Button" Grid.Column="1" HorizontalAlignment="Center" Margin="0,0,0,0" Grid.Row="0" 
+                                    VerticalAlignment="Center" Width="30" Background="{DynamicResource CorDeFundo_06}" FontSize="14" Content="D" 
+                                    Foreground="{DynamicResource CorDaFonte_02}" BorderBrush="{DynamicResource CorDaBorda_01}" Height="35"/>
+                            <DatePickerTextBox x:Name="PART_TextBox" Grid.Column="0" HorizontalContentAlignment="Stretch" 
+                                               Grid.Row="0" VerticalContentAlignment="Stretch" Foreground="{DynamicResource CorDaFonte_01}" 
+                                               Background="{DynamicResource CorDeFundo_05}" Padding="0 0 0 0" Width="NaN"/>
+                            <Grid x:Name="PART_DisabledVisual" Grid.ColumnSpan="1" Grid.Column="0" 
+                                  Opacity="0" Grid.Row="0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Bottom" 
+                                       PlacementTarget="{Binding ElementName=PART_TextBox}" StaysOpen="True"/>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    
+    <!--===============================| ComboBoxRoxo |================================================================================-->
+    <Style x:Key="ComboBoxRoxo" TargetType="{x:Type ComboBox}">
+        <Setter Property="FontSize" Value="18"/>
+        <Setter Property="Foreground" Value="{DynamicResource CorDaFonte_01}"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Width" Value="35"/>
+        <Setter Property="Width" Value="160"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="VerticalAlignment" Value="Top"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ComboBox}">
+                    <Grid>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal">
+                                    <Storyboard>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="(Panel.Background)" 
+                                                                       Storyboard.TargetName="scrollViewer">
+                                            <DiscreteObjectKeyFrame KeyTime="0">
+                                                <DiscreteObjectKeyFrame.Value>
+                                                    <!--|Quando for SolidColorBrush não mudar senão dá erro|-->
+                                                    <SolidColorBrush Color="#462AD8"/>
+                                                </DiscreteObjectKeyFrame.Value>
+                                            </DiscreteObjectKeyFrame>
+                                        </ObjectAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="MouseOver">
+                                    <Storyboard>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="(Panel.Background)" 
+                                                                       Storyboard.TargetName="scrollViewer">
+                                            <DiscreteObjectKeyFrame KeyTime="0">
+                                                <DiscreteObjectKeyFrame.Value>
+                                                    <!--|Quando for SolidColorBrush não mudar senão dá erro|-->
+                                                    <SolidColorBrush Color="#462AD8"/>                                                    
+                                                </DiscreteObjectKeyFrame.Value>
+                                            </DiscreteObjectKeyFrame>
+                                        </ObjectAnimationUsingKeyFrames>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="(Panel.Background)" 
+                                                                       Storyboard.TargetName="DropDownBorder">
+                                            <DiscreteObjectKeyFrame KeyTime="0">
+                                                <DiscreteObjectKeyFrame.Value>
+                                                    <!--|Quando for SolidColorBrush não mudar senão dá erro|-->
+                                                    <SolidColorBrush Color="White"/>
+                                                </DiscreteObjectKeyFrame.Value>
+                                            </DiscreteObjectKeyFrame>
+                                        </ObjectAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Disabled"/>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+
+                        <!-- O ToggleButton é vinculado ao próprio ComboBox para alternar IsDropDownOpen -->
+                        <ToggleButton Grid.Column="2" Template="{DynamicResource ComboBoxToggleButton2}" x:Name="ToggleButton" 
+                                      Focusable="false" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" 
+                                      ClickMode="Press"/>
+
+                        <ContentPresenter HorizontalAlignment="Left" Margin="10,3,23,3" x:Name="ContentSite" VerticalAlignment="Center" IsHitTestVisible="False"
+                                          Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" 
+                                          ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"/>
+
+                        <!-- O TextBox deve ser nomeado PART_EditableTextBox ou o ComboBox não o reconhecerá -->
+                        <TextBox Visibility="Hidden" Template="{DynamicResource ComboBoxTextBox}" HorizontalAlignment="Left" Margin="3,3,23,3" 
+                                 x:Name="PART_EditableTextBox" VerticalAlignment="Center" Focusable="True" Background="{DynamicResource CorDeFundo_04}" 
+                                 IsReadOnly="{TemplateBinding IsReadOnly}"/>
+
+                        <!-- O Popup mostra a lista de itens do ComboBox. IsOpen é vinculado a IsDropDownOpen, que é alternado por meio do ComboBoxToggleButton -->
+                        <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" x:Name="Popup" Focusable="False" AllowsTransparency="True" 
+                               PopupAnimation="Slide">
+                            <Grid MaxHeight="{TemplateBinding MaxDropDownHeight}" MinWidth="{TemplateBinding ActualWidth}" x:Name="DropDown" 
+                                  SnapsToDevicePixels="True">
+                                <Border x:Name="DropDownBorder" Background="{DynamicResource WindowBackgroundBrush}" BorderThickness="10">
+                                    <Border.BorderBrush>
+                                        <LinearGradientBrush EndPoint="0.5,1" StartPoint="0.5,0">
+                                            <GradientStop Color="{DynamicResource CorGradiente_04}" Offset="0.049"/>
+                                            <GradientStop Color="{DynamicResource CorGradiente_05}" Offset="1"/>
+                                            <GradientStop Color="{DynamicResource CorGradiente_04}" Offset="0.563"/>
+                                        </LinearGradientBrush>
+                                    </Border.BorderBrush>
+                                </Border>
+                                <ScrollViewer x:Name="scrollViewer" Margin="4,6,4,6" Style="{DynamicResource SimpleScrollViewer}" SnapsToDevicePixels="True" 
+                                              Padding="20 0 0 0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" CanContentScroll="True">
+
+                                    <!-- O StackPanel é usado para exibir os filhos definindo IsItemsHost como True -->
+                                    <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                </ScrollViewer>
+                            </Grid>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+
+                        <!-- Isso força o DropDown a ter um tamanho mínimo se estiver vazio -->
+                        <Trigger Property="HasItems" Value="false">
+                            <Setter Property="MinHeight" Value="95" TargetName="DropDownBorder"/>
+                        </Trigger>
+                        <Trigger Property="IsGrouping" Value="true">
+                            <Setter Property="ScrollViewer.CanContentScroll" Value="false"/>
+                        </Trigger>
+                        <Trigger Property="AllowsTransparency" SourceName="Popup" Value="true">
+                            <Setter Property="CornerRadius" Value="4" TargetName="DropDownBorder"/>
+                            <Setter Property="Margin" Value="0,2,0,0" TargetName="DropDownBorder"/>
+                        </Trigger>
+                        <Trigger Property="IsEditable" Value="true">
+                            <Setter Property="IsTabStop" Value="false"/>
+                            <Setter Property="Visibility" Value="Visible" TargetName="PART_EditableTextBox"/>
+                            <Setter Property="Visibility" Value="Hidden" TargetName="ContentSite"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <ControlTemplate x:Key="ComboBoxToggleButton2" TargetType="{x:Type ToggleButton}">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition Width="20"/>
+            </Grid.ColumnDefinitions>
+            <Rectangle Grid.ColumnSpan="2" HorizontalAlignment="Stretch" x:Name="Rectangle" VerticalAlignment="Stretch" 
+                       Width="Auto" Height="Auto" RadiusX="17.021" RadiusY="17.021" Stroke="{DynamicResource Cor02}" 
+                       Margin="0,0,-1.294,0" Fill="{DynamicResource Cor13}"/>
+            <Rectangle Grid.Column="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Width="Auto" Height="Auto" RadiusX="12.435" 
+                       RadiusY="12.435" Stroke="{DynamicResource Cor02}" Fill="{DynamicResource Cor13}"/>
+            <Path Grid.Column="1" HorizontalAlignment="Center" x:Name="Arrow" VerticalAlignment="Center" Fill="{DynamicResource Cor01}" 
+                  Data="M 0 0 L 4 4 L 8 0 Z" Height="8.704" Margin="5,13.736,4.001,12.56" Stretch="Fill" Width="10.999"/>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="true">
+                <Setter Property="Fill" TargetName="Arrow" Value="{DynamicResource Cor03}"/>
+                <Setter Property="Fill" TargetName="Rectangle">
+                    <Setter.Value>
+                        <LinearGradientBrush EndPoint="0,1" StartPoint="0,0">
+                            <GradientStop Color="{DynamicResource CorGradiente_05}" Offset="0.048"/>
+                            <GradientStop Color="{DynamicResource CorGradiente_06}" Offset="0.96"/>
+                        </LinearGradientBrush>
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+    <ControlTemplate x:Key="ComboBoxTextBox" TargetType="{x:Type TextBox}">
+        <!-- Isso deve ser nomeado como PART_ContentHost -->
+        <Border x:Name="PART_ContentHost" Focusable="False" Background="{TemplateBinding Background}"/>
+    </ControlTemplate>
+    <Style x:Key="SimpleScrollViewer" TargetType="{x:Type ScrollViewer}" BasedOn="{x:Null}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ScrollViewer}">
+                    <Grid Background="{TemplateBinding Background}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <ScrollContentPresenter Grid.Column="0" Grid.Row="0" Margin="{TemplateBinding Padding}" Content="{TemplateBinding Content}" 
+                                                ContentTemplate="{TemplateBinding ContentTemplate}" CanContentScroll="{TemplateBinding CanContentScroll}"/>
+                        <!-- A visibilidade dos ScrollBars é controlada pela implementação do controlel -->
+                        <ScrollBar Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}" Grid.Column="0" Grid.Row="1" 
+                                   x:Name="PART_HorizontalScrollBar" Style="{DynamicResource SimpleScrollBar}" Orientation="Horizontal" 
+                                   Value="{Binding HorizontalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}" 
+                                   ViewportSize="{TemplateBinding ViewportWidth}" 
+                                   Minimum="0" Maximum="{TemplateBinding ScrollableWidth}"/>
+                        <ScrollBar Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" Grid.Column="1" Grid.Row="0" 
+                                   x:Name="PART_VerticalScrollBar" Style="{DynamicResource SimpleScrollBar}" Orientation="Vertical" 
+                                   Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}" 
+                                   ViewportSize="{TemplateBinding ViewportHeight}" Minimum="0" Maximum="{TemplateBinding ScrollableHeight}"/>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>    
+</ResourceDictionary>

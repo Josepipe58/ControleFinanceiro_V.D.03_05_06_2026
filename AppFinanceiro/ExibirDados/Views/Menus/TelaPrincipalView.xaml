@@ -1,0 +1,58 @@
+﻿<Window x:Class="AppFinanceiro.ExibirDados.Views.Menus.TelaPrincipalView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
+        xmlns:local="clr-namespace:AppFinanceiro.ExibirDados.ViewModels.TelaPrincipal"
+        mc:Ignorable="d"  WindowState="Maximized" WindowStartupLocation="CenterScreen" 
+        Background="{StaticResource CorDeFundo_03}" ResizeMode="CanResizeWithGrip"
+        Title="Controle Financeiro" xml:lang="pt-BR" Height="700" Width="1350" 
+        MinWidth="1000" MinHeight="800">
+
+    <Window.DataContext>
+        <local:TelaPrincipalViewModel/>
+    </Window.DataContext>
+    <Border CornerRadius="10" BorderThickness="1" Margin="5">
+        <Border.BorderBrush>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="{StaticResource CorGradiente_01}" Offset="0"/>
+                <GradientStop Color="{StaticResource CorGradiente_02}" Offset="0.5"/>
+                <GradientStop Color="{StaticResource CorGradiente_03}" Offset="1"/>
+            </LinearGradientBrush>
+        </Border.BorderBrush>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <!--| Menu Lateral |-->
+                <ColumnDefinition Width="360"/>
+                <!--Seção de conteúdo.-->
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!--|  Menu Lateral Layout |-->
+            <ContentControl Content="{Binding}" Cursor="Hand">
+                <ContentControl.Style>
+                    <Style TargetType="ContentControl">
+                        <Setter Property="ContentTemplate" Value="{StaticResource MenuLateral}"/>
+                    </Style>
+                </ContentControl.Style>
+            </ContentControl>
+
+            <!--| Borda do Menu Principal |-->
+            <Border CornerRadius="10" BorderThickness="1" Grid.Column="1" Margin="5">
+                <Border.BorderBrush>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="{StaticResource CorGradiente_01}" Offset="0"/>
+                        <GradientStop Color="{StaticResource CorGradiente_02}" Offset="0.5"/>
+                        <GradientStop Color="{StaticResource CorGradiente_03}" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.BorderBrush>
+                <Grid>
+                    <!--| Selecionar Controle de Usuario |-->
+                    <ContentControl Content="{Binding TelaControleUsuario}" Grid.Row="1" Margin="6"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

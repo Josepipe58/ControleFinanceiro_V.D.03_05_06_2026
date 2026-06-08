@@ -1,0 +1,124 @@
+﻿<UserControl x:Class="AppFinanceiro.ExibirDados.Views.Consultas.ConsultarDespesaView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:AppFinanceiro.ExibirDados.ViewModels.Consultas.ConsultarDespesas"
+             mc:Ignorable="d" Margin="-5 0 -5 0" Background="{DynamicResource CorDeFundo_03}"
+             xml:lang="pt-BR" d:DesignHeight="980" d:DesignWidth="1560">
+
+    <UserControl.DataContext>
+        <local:ConsultarDespesaViewModel/>
+    </UserControl.DataContext>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="190"/>
+                <RowDefinition Height="90"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <!--| Seta para voltar ao Menu de Consultas e Relatórios |-->
+                <RadioButton Command="{Binding DataContext.ComandoVoltarParaSubMenuDeRelatoriosEConsultas, RelativeSource={RelativeSource 
+                             FindAncestor, AncestorType={x:Type Window}}}" Tag="{StaticResource RadioButtonSetaVoltar}"
+                             Style="{StaticResource RadioButtonSetaVoltar}" Height="60" Width="65"/>
+
+                <!--| Rótulos |-->
+                <Label Content="C O N S U L T A R  D E S P E S A S" Style="{StaticResource LabelGerenciarDados}" 
+                       Margin="600,10,0,0"/>
+
+                <Label Content="Voltar &gt; Menu de Relatórios e Consultas" Style="{StaticResource LabelTransparente}"
+                       Margin="75,20,0,0"/>
+
+                <Label Content="Nome da Categoria" Style="{StaticResource LabelTransparente}" Margin="20,100,0,0"/>
+
+                <Label Content="Nome da Subcategoria" Style="{StaticResource LabelTransparente}" Margin="390,100,0,0"/>
+
+                <Label Content="Mês" Style="{StaticResource LabelTransparente}" Margin="760,100,0,0"/>
+
+                <Label Content="Ano" Style="{StaticResource LabelTransparente}" Margin="1010,100,0,0"/>
+
+                <!--| Rótulo de Separação |-->
+                <Label Style="{StaticResource LabelGradiente}"/>
+
+                <!--| ComboBox de Categorias |-->
+                <ComboBox Style="{StaticResource ComboBoxRoxo}" Height="40" Width="350" Margin="20,130,0,0" DisplayMemberPath="NomeCategoria"
+                          SelectedValuePath="Id" ItemsSource="{Binding CategoriaDespesaModel.ListaDeCategoriasDespesa}"
+                          Text="{Binding ConsultarDespesaModel.NomeCategoria, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"                               
+                          SelectedItem="{Binding CategoriaDespesaSelecionada, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <!--| ComboBox de Subcategorias |-->
+                <ComboBox Style="{StaticResource ComboBoxRoxo}" Height="40" Width="350" Margin="390,130,0,0" DisplayMemberPath="NomeSubcategoria" 
+                          SelectedValuePath="Id" ItemsSource="{Binding SubcategoriaDespesaModel.ListaDeSubcategoriasDespesa}"
+                          Text="{Binding ConsultarDespesaModel.NomeSubcategoria, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"                                
+                          SelectedItem="{Binding SubcategoriaDespesaSelecionada, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                          SelectedIndex="{Binding SubcategoriaDespesaModel.IndiceSelecionadoSubcategoria, Mode=TwoWay, 
+                          UpdateSourceTrigger=PropertyChanged}"/>
+
+                <!--| ComboBox de Meses |-->
+                <ComboBox Style="{StaticResource ComboBoxRoxo}" Height="40" Width="230" Margin="760,130,0,0"
+                          Text="{Binding ConsultarDespesaModel.Mes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                          ItemsSource="{Binding ConsultarDespesaModel.ListaDeMeses}"
+                          SelectedItem="{Binding MesSelecionado, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                          SelectedIndex="{Binding ConsultarDespesaModel.IndiceSelecionadoMes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <!--| ComboBox de Anos |-->
+                <ComboBox Style="{StaticResource ComboBoxRoxo}" Height="40" Width="160" Margin="1010,130,0,0"
+                          Text="{Binding AnoModel.AnoDoCadastro, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                          SelectedItem="{Binding FiltrarDespesaPorAno, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                          ItemsSource="{Binding AnoModel.ListaDeAnos}" DisplayMemberPath="AnoDoCadastro" SelectedValuePath="Id"
+                          SelectedIndex="{Binding ConsultarDespesaModel.IndiceSelecionadoAno, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <!--| Botões |-->
+                <Button Content="Atualizar"  Style="{StaticResource BtnRoxoArredondado}" Command="{Binding ComandoAtualizar}"
+                        Margin="1190,130,0,0" Height="40" Width="150"/>
+            </Grid>
+
+            <Grid Grid.Row="1" Margin="0 10 0 0">
+                <!--| Título - Data Grid de Valores |-->
+                <Label Content="{Binding ConsultarDespesaModel.LblTitulo}" Style="{StaticResource LabelTransparente}" 
+                       BorderThickness="1" BorderBrush="White" Padding="400,0,0,0" HorizontalAlignment="Stretch"/>
+
+                <!--| DataGrid de Valores[Despesas Gerais] |-->
+                <DataGrid Style="{StaticResource DtgValoresAzulMarinho}" ItemsSource="{Binding ListaDeDespesasValores}"
+                          Margin="0,30,0,0" HorizontalAlignment="Stretch">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Janeiro" Binding="{Binding Janeiro, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Fevereiro" Binding="{Binding Fevereiro, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Março" Binding="{Binding Marco, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Abril" Binding="{Binding Abril, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Maio" Binding="{Binding Maio, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Junho" Binding="{Binding Junho, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Julho" Binding="{Binding Julho, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Agôsto" Binding="{Binding Agosto, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Setembro" Binding="{Binding Setembro, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Outubro" Binding="{Binding Outubro, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Novembro" Binding="{Binding Novembro, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Dezembro" Binding="{Binding Dezembro, StringFormat=\{0:C2\}}" Width="116"/>
+                        <DataGridTextColumn Header="Total Ano" Binding="{Binding TotalAno, StringFormat=\{0:C2\}}" Width="130"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+
+            <Grid Grid.Row="2">
+                <!--| DataGrid de Dados |-->
+                <DataGrid x:Name="DtgDados" Style="{StaticResource DtgDadosAzulEscuro}" IsReadOnly="True" Margin="0,5,0,0" Height="678"
+                          ItemsSource="{Binding ListaDeDespesas}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Código" Binding="{Binding Id, StringFormat=\{0:D4\}}" Width="100"
+                                            ElementStyle="{StaticResource CentralizarNumeros}"/>
+                        <DataGridTextColumn Header="Nome da Categoria" Binding="{Binding NomeCategoria}" Width="300"
+                                            ElementStyle="{StaticResource CentralizarStrings}"/>
+                        <DataGridTextColumn Header="Nome da Subcategoria" Binding="{Binding NomeSubcategoria, StringFormat=\{0:D4\}}"
+                                            ElementStyle="{StaticResource CentralizarStrings}" Width="320"/>
+                        <DataGridTextColumn Header="Valor" Binding="{Binding Valor, StringFormat=\{0:C2\}}" Width="150"
+                                            ElementStyle="{StaticResource CentralizarValores}"/>                                            
+                        <DataGridTextColumn Header="Data" Binding="{Binding Data, StringFormat=\{0:dd/MM/yyyy\}}" Width="200"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Grid>
+    </ScrollViewer>
+</UserControl>
