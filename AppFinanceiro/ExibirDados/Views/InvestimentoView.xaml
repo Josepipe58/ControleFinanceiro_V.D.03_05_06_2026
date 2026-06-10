@@ -162,6 +162,8 @@
                                             ElementStyle="{StaticResource CentralizarStrings}"/>
                         <DataGridTextColumn Header="Valor" Binding="{Binding Valor, StringFormat=\{0:C2\}}" Width="180"
                                             ElementStyle="{StaticResource CentralizarValores}"/>
+                        <DataGridTextColumn Header="Nome da Operação" Binding="{Binding Tipo}" Width="250"
+                                            ElementStyle="{StaticResource CentralizarStrings}"/>
                         <DataGridTextColumn Header="Data" Binding="{Binding Data, StringFormat=\{0:dd/MM/yyyy\}}" Width="150"/>
                     </DataGrid.Columns>
                     <b:Interaction.Triggers>
