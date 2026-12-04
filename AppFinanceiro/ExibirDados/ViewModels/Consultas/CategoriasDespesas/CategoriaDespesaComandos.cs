@@ -37,8 +37,7 @@ public partial class CategoriaDespesaViewModel//CategoriaDespesaComandos
                     }
                     catch (Exception ex)
                     {
-                        Mensagens.NomeDoMetodo = "Adicionar";
-                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                     }
                 }
                 else if (categoriaDespesaModel.Id > 0 && !string.IsNullOrWhiteSpace(categoriaDespesaModel.NomeCategoria))
@@ -82,8 +81,7 @@ public partial class CategoriaDespesaViewModel//CategoriaDespesaComandos
                     }
                     catch (Exception ex)
                     {
-                        Mensagens.NomeDoMetodo = "Editar";
-                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                     }
                 }
                 else if (categoriaDespesaModel.Id == 0 && !string.IsNullOrWhiteSpace(categoriaDespesaModel.NomeCategoria))
@@ -132,8 +130,7 @@ public partial class CategoriaDespesaViewModel//CategoriaDespesaComandos
                     }
                     catch (Exception ex)
                     {
-                        Mensagens.NomeDoMetodo = "Excluir";
-                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                     }
                 }
                 else if (categoriaDespesaModel.Id == 0 && !string.IsNullOrWhiteSpace(categoriaDespesaModel.NomeCategoria))

@@ -18,33 +18,17 @@ public class CategoriaModel : CategoriasBase
     }
 
     //Essa propriedade é usada como objeto de transferência ou variável.
-    private string _nomeDoFiltro;
-    public string NomeDoFiltro
+    private string _nomeFiltro;
+    public string NomeFiltro
     {
-        get => _nomeDoFiltro;
+        get => _nomeFiltro;
         set
         {
-            _nomeDoFiltro = value;
-            OnPropertyChanged(nameof(NomeDoFiltro));
+            _nomeFiltro = value;
+            OnPropertyChanged(nameof(NomeFiltro));
         }
     }
 
-    //Essa propriedade é usada para armazenar o índice selecionado
-    //no ComboBox de Categorias na views de Subcategoria.
-    private int _indiceSelecionadoCategoria;
-    public int IndiceSelecionadoCategoria
-    {
-        get => _indiceSelecionadoCategoria;
-        set
-        {
-            if (_indiceSelecionadoCategoria != value)
-            {
-                _indiceSelecionadoCategoria = value;
-                OnPropertyChanged(nameof(IndiceSelecionadoCategoria));
-            }
-        }
-    }
-    
     private ObservableCollection<FiltrarCategoria> _listaDeFiltrarCategoris;
     public ObservableCollection<FiltrarCategoria> ListaDeFiltrarCategorias
     {

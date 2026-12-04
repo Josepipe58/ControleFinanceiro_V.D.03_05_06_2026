@@ -97,7 +97,7 @@
                         </StackPanel>
                     </RadioButton>
 
-                    <RadioButton Style="{DynamicResource RadioButtonMenu}" Tag="{DynamicResource Cor09}" Command="{Binding ComandoAno}">
+                    <RadioButton Style="{DynamicResource RadioButtonMenu}" Tag="{DynamicResource Cor09}" Command="{Binding ComandoFiltrarAno}">
                         <StackPanel Orientation="Horizontal">
                             <!-- Substitui fa:IconImage (que espera um enum de ícone) por Image para usar um arquivo PNG -->
                             <Image Source="/ExibirDados/Imagens/Calendario.png" Margin="30,0,20,0" 

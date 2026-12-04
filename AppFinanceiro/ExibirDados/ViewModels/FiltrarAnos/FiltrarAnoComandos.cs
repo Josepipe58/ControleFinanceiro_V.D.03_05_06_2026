@@ -6,9 +6,9 @@ using AppFinanceiro.GerenciarDados.Repositorios;
 using System.Windows;
 using System.Windows.Input;
 
-namespace AppFinanceiro.ExibirDados.ViewModels.Anos;
+namespace AppFinanceiro.ExibirDados.ViewModels.FiltrarAnos;
 
-public partial class AnoViewModel //AnoComandos
+public partial class FiltrarAnoViewModel //FiltrarAnoComandos
 {
     //OBSERVAÇÃO:Não mudar as instâncias e variáveis de lugar, porque senão vai dar
     //erro ao modificar a instância vinculada à interface do usuário.
@@ -19,29 +19,28 @@ public partial class AnoViewModel //AnoComandos
         {
             _comandoAdicionarAno ??= new RelayCommand(param =>
             {
-                AnoModel anoModel = new();
-                anoModel = AnoModel;
+                FiltrarAnoModel filtrarAnoModel = new();
+                filtrarAnoModel = FiltrarAnoModel;
 
-                if (anoModel.Id == 0 && !string.IsNullOrWhiteSpace(anoModel.AnoDoCadastro))
+                if (filtrarAnoModel.Id == 0 && filtrarAnoModel.PesquisarAno > 0)
                 {
                     try
                     {
-                        AnoRepositorio anoRepositorio = new();
-                        Ano ano = new()
+                        FiltrarAnoRepositorio filtrarAnoRepositorio = new();
+                        FiltrarAno ano = new()
                         {
-                            AnoDoCadastro = anoModel.AnoDoCadastro
+                            PesquisarAno = filtrarAnoModel.PesquisarAno
                         };
-                        anoRepositorio.Adicionar(ano);
+                        filtrarAnoRepositorio.Adicionar(ano);
                         Mensagens.SucessoAoAdicionar(ano.Id);
                         LimparDados();
                     }
                     catch (Exception ex)
                     {
-                        Mensagens.NomeDoMetodo = "Adicionar";
-                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                     }
                 }
-                else if (anoModel.Id > 0 && !string.IsNullOrWhiteSpace(anoModel.AnoDoCadastro))
+                else if (filtrarAnoModel.Id > 0 && filtrarAnoModel.PesquisarAno > 0)
                 {
                     Mensagens.ErroAoAdicionar();
                     return;
@@ -63,30 +62,29 @@ public partial class AnoViewModel //AnoComandos
         {
             _comandoEditarAno ??= new RelayCommand(param =>
             {
-                AnoModel anoModel = new();
-                anoModel = AnoModel;
+                FiltrarAnoModel filtrarAnoModel = new();
+                filtrarAnoModel = FiltrarAnoModel;
 
-                if (anoModel.Id > 0 && !string.IsNullOrWhiteSpace(anoModel.AnoDoCadastro))
+                if (filtrarAnoModel.Id > 0 && filtrarAnoModel.PesquisarAno > 0)
                 {
                     try
                     {
-                        AnoRepositorio anoRepositorio = new();
-                        Ano ano = new()
+                        FiltrarAnoRepositorio filtrarAnoRepositorio = new();
+                        FiltrarAno ano = new()
                         {
-                            Id = anoModel.Id,
-                            AnoDoCadastro = anoModel.AnoDoCadastro
+                            Id = filtrarAnoModel.Id,
+                            PesquisarAno = filtrarAnoModel.PesquisarAno
                         };
-                        anoRepositorio.Editar(ano);
+                        filtrarAnoRepositorio.Editar(ano);
                         Mensagens.SucessoAoEditar(ano.Id);
                         LimparDados();
                     }
                     catch (Exception ex)
                     {
-                        Mensagens.NomeDoMetodo = "Editar";
-                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                     }
                 }
-                else if (anoModel.Id == 0 && !string.IsNullOrWhiteSpace(anoModel.AnoDoCadastro))
+                else if (filtrarAnoModel.Id == 0 && filtrarAnoModel.PesquisarAno > 0)
                 {
                     Mensagens.ErroAoEditarOuExcluir();
                     return;
@@ -108,12 +106,12 @@ public partial class AnoViewModel //AnoComandos
         {
             _comandoExcluirAno ??= new RelayCommand(param =>
             {
-                AnoModel anoModel = new();
-                anoModel = AnoModel;
+                FiltrarAnoModel filtrarAnoModel = new();
+                filtrarAnoModel = FiltrarAnoModel;
 
-                if (anoModel.Id > 0 && !string.IsNullOrWhiteSpace(anoModel.AnoDoCadastro))
+                if (filtrarAnoModel.Id > 0 && filtrarAnoModel.PesquisarAno > 0)
                 {
-                    MessageBoxResult resultado = Mensagens.ConfirmarExcluir(anoModel.Id);
+                    MessageBoxResult resultado = Mensagens.ConfirmarExcluir(filtrarAnoModel.Id);
                     if (resultado == MessageBoxResult.No)
                     {
                         LimparDados();
@@ -121,23 +119,22 @@ public partial class AnoViewModel //AnoComandos
                     }
                     try
                     {
-                        AnoRepositorio anoRepositorio = new();
-                        Ano ano = new()
+                        FiltrarAnoRepositorio filtrarAnoRepositorio = new();
+                        FiltrarAno ano = new()
                         {
-                            Id = anoModel.Id
+                            Id = filtrarAnoModel.Id
                         };
-                        anoRepositorio.Excluir(ano);
+                        filtrarAnoRepositorio.Excluir(ano);
                         Mensagens.SucessoAoExcluir(ano.Id);
                         LimparDados();
                     }
-                    catch (Exception erro)
+                    catch (Exception ex)
                     {
-                        Mensagens.NomeDoMetodo = "Excluir";
-                        Mensagens.ErroDeExcecaoENomeDoMetodo(erro, Mensagens.NomeDoMetodo);
+                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                         return;
                     }
                 }
-                else if (anoModel.Id == 0 && !string.IsNullOrWhiteSpace(anoModel.AnoDoCadastro))
+                else if (filtrarAnoModel.Id == 0 && filtrarAnoModel.PesquisarAno > 0)
                 {
                     Mensagens.ErroAoEditarOuExcluir();
                     return;
@@ -172,10 +169,10 @@ public partial class AnoViewModel //AnoComandos
         {
             _comandoDuploClickAno ??= new RelayCommand(param =>
             {
-                if (param is Ano ano)
+                if (param is FiltrarAno ano)
                 {
-                    AnoModel.Id = ano.Id;
-                    AnoModel.AnoDoCadastro = ano.AnoDoCadastro;
+                    FiltrarAnoModel.Id = ano.Id;
+                    FiltrarAnoModel.PesquisarAno = ano.PesquisarAno;
                 }
             });
             return _comandoDuploClickAno;

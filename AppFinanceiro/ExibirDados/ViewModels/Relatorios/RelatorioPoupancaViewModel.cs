@@ -13,7 +13,7 @@ namespace AppFinanceiro.ExibirDados.ViewModels.Relatorios;
 
 public class RelatorioPoupancaViewModel : ViewModelBase
 {
-    public AnoModel AnoModel { get; set; } = new();
+    public FiltrarAnoModel FiltrarAnoModel { get; set; } = new();
     
     private readonly ObservableCollection<Meses> _listaSaldoTotalPoupancaReceitasInvestimentos = [];
     public ReadOnlyObservableCollection<Meses> ListaSaldoTotalPoupancaReceitasInvestimentos { get; }
@@ -30,8 +30,8 @@ public class RelatorioPoupancaViewModel : ViewModelBase
     private readonly ObservableCollection<Meses> _listaPagamentosTransferencias = [];
     public ReadOnlyObservableCollection<Meses> ListaPagamentosTransferencias { get; }
 
-    private Ano _filtrarPoupancaPorAno;
-    public Ano FiltrarPoupancaPorAno
+    private FiltrarAno _filtrarPoupancaPorAno;
+    public FiltrarAno FiltrarPoupancaPorAno
     {
         get => _filtrarPoupancaPorAno;
         set
@@ -67,9 +67,24 @@ public class RelatorioPoupancaViewModel : ViewModelBase
         //Carregar DataGrid de Pagamentos e Tranferências.
         ListaPagamentosTransferencias = new ReadOnlyObservableCollection<Meses>(_listaPagamentosTransferencias);
 
-        //Carregar ComboBox de Anos.
-        var listaDeAnos = AnoRepositorio.ObterListaDeAnos().ToList();
-        AnoModel.ListaDeAnos = listaDeAnos != null ? new ObservableCollection<Ano>(listaDeAnos) : [];
+        try
+        {
+            //Carregar ComboBox de Anos.
+            var listaDeAnos = FiltrarAnoRepositorio.ObterListaDeAnos().ToList();
+            FiltrarAnoModel.ListaDeAnos = listaDeAnos != null ? new ObservableCollection<FiltrarAno>(listaDeAnos) : [];
+
+            //Seleciona o primeiro ano disponível para carregar o relatório na abertura da tela.
+            var anoPadrao = FiltrarAnoModel.ListaDeAnos.FirstOrDefault();
+            if (anoPadrao != null)
+            {
+                FiltrarAnoModel.PesquisarAno = anoPadrao.PesquisarAno;
+                FiltrarPoupancaPorAno = anoPadrao;
+            }
+        }
+        catch (Exception ex)
+        {
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
+        }
     }
 
     public void RelatoriosDaPoupanca()
@@ -77,13 +92,13 @@ public class RelatorioPoupancaViewModel : ViewModelBase
         try
         {
             int anoSelecionado = 0;
-            if (!string.IsNullOrEmpty(AnoModel.AnoDoCadastro))
-                anoSelecionado = Convert.ToInt32(AnoModel.AnoDoCadastro);
+            if (FiltrarAnoModel.PesquisarAno > 0)
+                anoSelecionado = FiltrarAnoModel.PesquisarAno;
 
             //Saldo Total da Poupança, Receitas e Investimentos.
             // Recebe resultado do repositório e atualiza a coleção existente
             var listaPoupancaReceitasInvestimentos = RelatorioPoupancaRepositorio
-                .RelatorioDoSaldoTotalDaPoupancaReceitasEInvestimentos(anoSelecionado) ?? [];
+                .RelatorioDoSaldoTotalDaPoupancaReceitasEInvestimentos(anoSelecionado);
 
             _listaSaldoTotalPoupancaReceitasInvestimentos.Clear();
             foreach (var item in listaPoupancaReceitasInvestimentos)
@@ -91,7 +106,7 @@ public class RelatorioPoupancaViewModel : ViewModelBase
 
             //Saldo Total da Poupança.
             var listaSaldoTotalPoupanca = RelatorioPoupancaRepositorio
-                .RelatorioDoSaldoTotalDaPoupanca(anoSelecionado) ?? [];
+                .RelatorioDoSaldoTotalDaPoupanca(anoSelecionado);
 
             _listaSaldoTotalPoupanca.Clear();
             foreach (var item in listaSaldoTotalPoupanca)
@@ -99,7 +114,7 @@ public class RelatorioPoupancaViewModel : ViewModelBase
 
             //Juros da Poupança.
             var listaJurosDaPoupanca = RelatorioPoupancaRepositorio
-                .RelatorioDosJurosDaPoupanca(anoSelecionado) ?? [];
+                .RelatorioDosJurosDaPoupanca(anoSelecionado);
 
             _listaJurosDaPoupanca.Clear();
             foreach (var item in listaJurosDaPoupanca)
@@ -107,7 +122,7 @@ public class RelatorioPoupancaViewModel : ViewModelBase
 
             //Rendimentos entre Depósitos, Juros e Saques.
             var listaDepositosJurosSaques = RelatorioPoupancaRepositorio
-                .RelatorioDosRendimentosEntreDepositosJurosESaques(anoSelecionado) ?? [];
+                .RelatorioDosRendimentosEntreDepositosJurosESaques(anoSelecionado);
 
             _listaDepositosJurosSaques.Clear();
             foreach (var item in listaDepositosJurosSaques)
@@ -115,7 +130,7 @@ public class RelatorioPoupancaViewModel : ViewModelBase
 
             //Pagamentos e Tranferências.
             var listaPagamentosTransferencias = RelatorioPoupancaRepositorio
-                .RelatorioDePagamentosETranferencias(anoSelecionado) ?? [];
+                .RelatorioDePagamentosETranferencias(anoSelecionado);
 
             _listaPagamentosTransferencias.Clear();
             foreach (var item in listaPagamentosTransferencias)
@@ -123,8 +138,7 @@ public class RelatorioPoupancaViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            Mensagens.NomeDoMetodo = "RelatoriosDaPoupanca";
-            Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
             return;
         }
     }
@@ -138,17 +152,26 @@ public class RelatorioPoupancaViewModel : ViewModelBase
             {
                 try
                 {
-                    AnoModel.AnoDoCadastro = DateTime.Now.Year.ToString();
+                    FiltrarAnoModel.PesquisarAno = DateTime.Now.Year;
                     RelatoriosDaPoupanca();
                 }
                 catch (Exception ex)
                 {
-                    Mensagens.NomeDoMetodo = "Atualizar";
-                    Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                    Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                     return;
                 }
             });
             return _comandoAtualizarRelatorios;
         }
+    }
+
+    public override void Dispose()
+    {
+        _listaSaldoTotalPoupancaReceitasInvestimentos.Clear();
+        _listaSaldoTotalPoupanca.Clear();
+        _listaJurosDaPoupanca.Clear();
+        _listaDepositosJurosSaques.Clear();
+        _listaPagamentosTransferencias.Clear();
+        base.Dispose();
     }
 }

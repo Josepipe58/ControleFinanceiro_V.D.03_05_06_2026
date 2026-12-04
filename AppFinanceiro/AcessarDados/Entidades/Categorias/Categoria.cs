@@ -8,7 +8,7 @@ public class Categoria : CategoriaBase
     public int FiltrarCategoriaId { get; set; }
 
     [NotMapped]
-    public string NomeDoFiltro { get; set; }
+    public string NomeFiltro { get; set; }
 
     public virtual FiltrarCategoria FiltrarCategoria { get; set; }
 }

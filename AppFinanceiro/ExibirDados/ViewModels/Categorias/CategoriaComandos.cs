@@ -38,8 +38,7 @@ public partial class CategoriaViewModel// CategoriaComandos
                     }
                     catch (Exception ex)
                     {
-                        Mensagens.NomeDoMetodo = "Adicionar";
-                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                     }
                 }
                 else if (categoriaModel.Id > 0 && !string.IsNullOrWhiteSpace(categoriaModel.NomeCategoria))
@@ -84,8 +83,7 @@ public partial class CategoriaViewModel// CategoriaComandos
                     }
                     catch (Exception ex)
                     {
-                        Mensagens.NomeDoMetodo = "Editar";
-                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                     }
                 }
                 else if (categoriaModel.Id == 0 && !string.IsNullOrWhiteSpace(categoriaModel.NomeCategoria))
@@ -132,10 +130,9 @@ public partial class CategoriaViewModel// CategoriaComandos
                         Mensagens.SucessoAoExcluir(categoria.Id);
                         LimparDados();
                     }
-                    catch (Exception erro)
+                    catch (Exception ex)
                     {
-                        Mensagens.NomeDoMetodo = "Excluir";
-                        Mensagens.ErroDeExcecaoENomeDoMetodo(erro, Mensagens.NomeDoMetodo);
+                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                         return;
                     }
                 }
@@ -161,7 +158,8 @@ public partial class CategoriaViewModel// CategoriaComandos
         {
             _comandoAtualizarCategoria ??= new RelayCommand(param =>
             {
-                CategoriaModel.NomeDoFiltro = CategoriaModel.ListaDeFiltrarCategorias[0].NomeDoFiltro;
+                if (CategoriaModel.ListaDeFiltrarCategorias.Count > 0)
+                    CategoriaModel.NomeFiltro = CategoriaModel.ListaDeFiltrarCategorias[0].NomeFiltro;
                 LimparDados();
             });
             return _comandoAtualizarCategoria;
@@ -180,7 +178,7 @@ public partial class CategoriaViewModel// CategoriaComandos
                     CategoriaModel.Id = categoria.Id;
                     CategoriaModel.NomeCategoria = categoria.NomeCategoria;
                     CategoriaModel.FiltrarCategoriaId = categoria.FiltrarCategoriaId;
-                    CategoriaModel.NomeDoFiltro = categoria.NomeDoFiltro;
+                    CategoriaModel.NomeFiltro = categoria.NomeFiltro;
                 }
             });
             return _comandoDuploClickCategoria;

@@ -1,74 +1,97 @@
 ﻿using AppFinanceiro.AcessarDados;
+using AppFinanceiro.AcessarDados.Entidades;
+using Microsoft.EntityFrameworkCore;
 
 namespace AppFinanceiro.GerenciarDados.Repositorios.Consultas;
 
+/// <summary>
+/// Consultas de saldo. Cada método usa um <see cref="Contexto"/> próprio,
+/// garantindo que a conexão seja liberada ao final da consulta.
+/// As exceções não são tratadas aqui: a camada de tela registra e avisa o usuário.
+/// </summary>
 public class SaldoFinanceiroRepositorio
 {
     private static readonly string[] despesaDebito = { "Despesa", "Débito" };
     private static readonly string[] rendaCreditosPoupanca = { "Renda", "Créditos da Poupança" };
-    private static readonly string[] saldoJurosEDepositos = { "Saldo Anterior de Investimentos", "Juros de Investimentos", "Depósito" };
+    private static readonly string[] saldoJurosDepositos = { "Saldo Anterior de Investimentos", "Juros de Investimentos", "Depósito" };
 
-    public static double ObterSaldoDaCarteira(int ano)
+    public decimal ObterSaldoDaCarteira(int? ano)
     {
-        try
-        {
-            using var contexto = new Contexto();
-            var saldoDaCarteira =
-                contexto.TReceita.Where(r => r.Data.Year == ano && r.NomeCategoria == "Saldo da Carteira").Select(r => r.Valor).Sum() +
-                contexto.TPoupanca.Where(p => p.Data.Year == ano && p.NomeCategoria == "Renda").Select(p => p.Valor).Sum() +
-                contexto.TPoupanca.Where(p => p.Data.Year == ano && p.NomeSubcategoria == "Saque").Select(p => p.Valor).Sum() +
-                contexto.TInvestimento.Where(i => i.Data.Year == ano && i.NomeSubcategoria == "Saque").Select(i => i.Valor).Sum() -
+        using Contexto contexto = new();
 
-                (contexto.TDespesa.Where(d => d.Data.Year == ano && d.Tipo == "Despesa").Select(d => d.Valor).Sum() +
-                contexto.TInvestimento.Where(i => i.Data.Year == ano && i.NomeSubcategoria == "Depósito").Select(i => i.Valor).Sum() +
-                contexto.TPoupanca.Where(p => p.Data.Year == ano && rendaCreditosPoupanca.Contains(p.NomeCategoria)).Select(p => p.Valor).Sum());
+        IQueryable<Despesa> consultaDespesa = contexto.TDespesa.AsNoTracking();
+        if (ano.HasValue)
+            consultaDespesa = consultaDespesa.Where(x => x.Data.Year == ano.Value);
 
-            return Convert.ToDouble(saldoDaCarteira);
-        }
-        catch (Exception ex)
-        {
-            Mensagens.NomeDoMetodo = "ObterSaldoDaCarteira";
-            Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
-            return 0;
-        }
+        IQueryable<Poupanca> consultaPoupanca = contexto.TPoupanca.AsNoTracking();
+        if (ano.HasValue)
+            consultaPoupanca = consultaPoupanca.Where(x => x.Data.Year == ano.Value);
+
+        IQueryable<Receita> consultaReceita = contexto.TReceita.AsNoTracking();
+        if (ano.HasValue)
+            consultaReceita = consultaReceita.Where(x => x.Data.Year == ano.Value);
+
+        var totalDespesas = consultaDespesa
+            .Where(x => x.Tipo == "Despesa")
+            .Sum(x => (decimal?)x.Valor) ?? 0m;
+
+        var totalSaques = consultaPoupanca
+            .Where(x => x.NomeSubcategoria == "Saque")
+            .Sum(x => (decimal?)x.Valor) ?? 0m;
+
+        var trocoDoPix = consultaPoupanca
+            .Where(x => x.NomeSubcategoria == "Troco do Pix")
+            .Sum(x => (decimal?)x.Valor) ?? 0m;
+
+        var saldoAnteriorCarteira = consultaReceita
+            .Where(x => x.NomeSubcategoria == "Saldo Anterior da Carteira")
+            .Sum(x => (decimal?)x.Valor) ?? 0m;
+
+        var saldoCarteira = saldoAnteriorCarteira + (totalSaques - trocoDoPix) - totalDespesas;
+        return saldoCarteira;
     }
 
-    public static double ObterSaldoDaPoupanca(int ano)
+    public decimal ObterSaldoDaPoupanca(int? ano)
     {
-        try
-        {
-            using var contexto = new Contexto();
-            var saldoDaPoupanca =
-                contexto.TPoupanca.Where(p => p.Data.Year == ano && p.Tipo == "Saldo Anterior").Select(p => p.Valor).Sum() +
-                contexto.TPoupanca.Where(p => p.Data.Year == ano && rendaCreditosPoupanca.Contains(p.NomeCategoria)).Select(p => p.Valor).Sum() -
-                contexto.TPoupanca.Where(p => p.Data.Year == ano && despesaDebito.Contains(p.Tipo)).Select(p => p.Valor).Sum();
+        using Contexto contexto = new();
 
-            return Convert.ToDouble(saldoDaPoupanca);
-        }
-        catch (Exception ex)
-        {
-            Mensagens.NomeDoMetodo = "ObterSaldoDaPoupanca";
-            Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
-            return 0;
-        }
+        IQueryable<Poupanca> consultaPoupanca = contexto.TPoupanca.AsNoTracking();
+        if (ano.HasValue)
+            consultaPoupanca = consultaPoupanca.Where(x => x.Data.Year == ano.Value);
+
+        var saldoAnteriorPoupanca = consultaPoupanca
+            .Where(x => x.NomeSubcategoria == "Saldo Anterior da Poupança")
+            .Sum(x => (decimal?)x.Valor) ?? 0m;
+
+        var receitas = consultaPoupanca
+            .Where(x => rendaCreditosPoupanca.Contains(x.NomeCategoria))
+            .Sum(x => (decimal?)x.Valor) ?? 0m;
+
+        var despesasSaques = consultaPoupanca
+            .Where(x => despesaDebito.Contains(x.Tipo))
+            .Sum(x => (decimal?)x.Valor) ?? 0m;
+
+        var saldoPoupanca = (saldoAnteriorPoupanca + receitas) - despesasSaques;
+        return saldoPoupanca;
     }
 
-    public static double ObterSaldoDeInvestimento(int ano)
+    public decimal ObterSaldoDeInvestimento(int? ano)
     {
-        try
-        {
-            using var contexto = new Contexto();
-            var saldoDeInvestimento =
-                contexto.TInvestimento.Where(i => i.Data.Year == ano && saldoJurosEDepositos.Contains(i.NomeSubcategoria)).Select(i => i.Valor).Sum() -
-                contexto.TInvestimento.Where(i => i.Data.Year == ano && i.NomeSubcategoria == "Saque").Select(i => i.Valor).Sum();
+        using Contexto contexto = new();
 
-            return Convert.ToDouble(saldoDeInvestimento);
-        }
-        catch (Exception ex)
-        {
-            Mensagens.NomeDoMetodo = "ObterSaldoDeInvestimento";
-            Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
-            return 0;
-        }
+        IQueryable<Investimento> consultaInvestimento = contexto.TInvestimento.AsNoTracking();
+        if (ano.HasValue)
+            consultaInvestimento = consultaInvestimento.Where(x => x.Data.Year == ano.Value);
+
+        var saldoAnteriorJurosDepositos = consultaInvestimento
+            .Where(x => saldoJurosDepositos.Contains(x.NomeSubcategoria))
+            .Sum(x => (decimal?)x.Valor) ?? 0m;
+
+        var saqueInvestimento = consultaInvestimento
+            .Where(x => x.NomeSubcategoria == "Saque")
+            .Sum(x => (decimal?)x.Valor) ?? 0m;
+
+        var saldoInvestimento = saldoAnteriorJurosDepositos - saqueInvestimento;
+        return saldoInvestimento;
     }
 }

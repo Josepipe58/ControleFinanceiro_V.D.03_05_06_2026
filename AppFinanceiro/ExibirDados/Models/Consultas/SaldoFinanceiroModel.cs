@@ -4,8 +4,8 @@ namespace AppFinanceiro.ExibirDados.Models.Consultas;
 
 public class SaldoFinanceiroModel : ViewModelBase
 {
-    private double _saldoDaCarteira;
-    public double SaldoDaCarteira
+    private decimal _saldoDaCarteira;
+    public decimal SaldoDaCarteira
     {
         get => _saldoDaCarteira;
         set
@@ -15,8 +15,8 @@ public class SaldoFinanceiroModel : ViewModelBase
         }
     }
 
-    private double _saldoDaPoupanca;
-    public double SaldoDaPoupanca
+    private decimal _saldoDaPoupanca;
+    public decimal SaldoDaPoupanca
     {
         get => _saldoDaPoupanca;
         set
@@ -26,8 +26,8 @@ public class SaldoFinanceiroModel : ViewModelBase
         }
     }
 
-    private double _saldoDeInvestimento;
-    public double SaldoDeInvestimento
+    private decimal _saldoDeInvestimento;
+    public decimal SaldoDeInvestimento
     {
         get => _saldoDeInvestimento;
         set
@@ -37,8 +37,8 @@ public class SaldoFinanceiroModel : ViewModelBase
         }
     }
 
-    private double _saldoTotal;
-    public double SaldoTotal
+    private decimal _saldoTotal;
+    public decimal SaldoTotal
     {
         get => _saldoTotal;
         set

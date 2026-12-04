@@ -42,11 +42,14 @@ public partial class SubcategoriaDespesaViewModel : ViewModelBase
         {
             //Carregar ComboBox de Categorias de Despesa.
             CategoriaDespesaModel.ListaDeCategoriasDespesa = [.. _categoriaDespesaRepositorio.ObterListaDeTodos()];
+
+            //Seleciona a primeira categoria disponível como padrão.
+            SubcategoriaDespesaModel.CategoriaDespesaId =
+                CategoriaDespesaModel.ListaDeCategoriasDespesa.FirstOrDefault()?.Id ?? 0;
         }
         catch (Exception ex)
         {
-            Mensagens.NomeDoMetodo = "ObterListas";
-            Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
             return;
         }
     }
@@ -54,23 +57,36 @@ public partial class SubcategoriaDespesaViewModel : ViewModelBase
     // Centraliza a lógica de filtragem das Subcategorias (por Filtro selecionado e texto de busca).
     private void PesquuisarSubcategorias()
     {
-        var listaSubcategoriasDespesa = SubcategoriaDespesaRepositorio.ObterSubcategoriasDespesa()
-            ?? Enumerable.Empty<SubcategoriaDespesa>();
-
-        // Aplica filtro por texto de pesquisa (se informado).
-        if (!string.IsNullOrWhiteSpace(TextoPesquisa))
+        try
         {
-            var busca = TextoPesquisa.Trim();
-            listaSubcategoriasDespesa = listaSubcategoriasDespesa.Where(sc => !string.IsNullOrEmpty(sc.NomeSubcategoria)
-            && sc.NomeSubcategoria.Contains(busca, StringComparison.OrdinalIgnoreCase));
+            IEnumerable<SubcategoriaDespesa> listaSubcategoriasDespesa = SubcategoriaDespesaRepositorio.ObterSubcategoriasDespesa();
+
+            // Aplica filtro por texto de pesquisa (se informado).
+            if (!string.IsNullOrWhiteSpace(TextoPesquisa))
+            {
+                var busca = TextoPesquisa.Trim();
+                listaSubcategoriasDespesa = listaSubcategoriasDespesa.Where(sc => !string.IsNullOrEmpty(sc.NomeSubcategoria)
+                && sc.NomeSubcategoria.Contains(busca, StringComparison.OrdinalIgnoreCase));
+            }
+            SubcategoriaDespesaModel.ListaDeSubcategoriasDespesa = [.. listaSubcategoriasDespesa];
         }
-        SubcategoriaDespesaModel.ListaDeSubcategoriasDespesa = [.. listaSubcategoriasDespesa];
+        catch (Exception ex)
+        {
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
+        }
     }
 
     public void LimparDados()
     {
-        SubcategoriaDespesaModel.Id = 0;
-        SubcategoriaDespesaModel.NomeSubcategoria = null;
-        SubcategoriaDespesaModel.ListaDeSubcategoriasDespesa = [.. SubcategoriaDespesaRepositorio.ObterSubcategoriasDespesa()];
+        try
+        {
+            SubcategoriaDespesaModel.Id = 0;
+            SubcategoriaDespesaModel.NomeSubcategoria = null;
+            SubcategoriaDespesaModel.ListaDeSubcategoriasDespesa = [.. SubcategoriaDespesaRepositorio.ObterSubcategoriasDespesa()];
+        }
+        catch (Exception ex)
+        {
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
+        }
     }
 }

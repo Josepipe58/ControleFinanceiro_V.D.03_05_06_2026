@@ -38,8 +38,7 @@ public partial class SubcategoriaFinancaViewModel// SubcategoriaFinancaComandos
                     }
                     catch (Exception ex)
                     {
-                        Mensagens.NomeDoMetodo = "Adicionar";
-                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                     }
                 }
                 else if (subcategoriaFinancaModel.Id > 0 && !string.IsNullOrWhiteSpace(subcategoriaFinancaModel.NomeSubcategoria))
@@ -84,8 +83,7 @@ public partial class SubcategoriaFinancaViewModel// SubcategoriaFinancaComandos
                     }
                     catch (Exception ex)
                     {
-                        Mensagens.NomeDoMetodo = "Editar";
-                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                     }
                 }
                 else if (subcategoriaFinancaModel.Id == 0 && !string.IsNullOrWhiteSpace(subcategoriaFinancaModel.NomeSubcategoria))
@@ -132,10 +130,9 @@ public partial class SubcategoriaFinancaViewModel// SubcategoriaFinancaComandos
                         Mensagens.SucessoAoExcluir(subcategoriaFinanca.Id);
                         LimparDados();
                     }
-                    catch (Exception erro)
+                    catch (Exception ex)
                     {
-                        Mensagens.NomeDoMetodo = "Excluir";
-                        Mensagens.ErroDeExcecaoENomeDoMetodo(erro, Mensagens.NomeDoMetodo);
+                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                         return;
                     }
                 }
@@ -161,7 +158,8 @@ public partial class SubcategoriaFinancaViewModel// SubcategoriaFinancaComandos
         {
             _comandoAtualizarSubcategoriaFinanca ??= new RelayCommand(param =>
             {
-                SubcategoriaFinancaModel.NomeCategoria = CategoriaFinancaModel.ListaDeCategoriasFinanca[0].NomeCategoria;
+                if (CategoriaFinancaModel.ListaDeCategoriasFinanca.Count > 0)
+                    SubcategoriaFinancaModel.NomeCategoria = CategoriaFinancaModel.ListaDeCategoriasFinanca[0].NomeCategoria;
                 TextoPesquisa = string.Empty;
                 LimparDados();
             });

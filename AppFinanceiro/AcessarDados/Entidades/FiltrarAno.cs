@@ -1,7 +1,7 @@
 ﻿namespace AppFinanceiro.AcessarDados.Entidades;
 
-public class Ano
+public class FiltrarAno
 {
     public int Id { get; set; }
-    public string AnoDoCadastro { get; set; } = string.Empty;
+    public int PesquisarAno { get; set; }
 }

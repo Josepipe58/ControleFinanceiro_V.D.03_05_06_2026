@@ -16,14 +16,14 @@ public class SubcategoriaModel : SubcategoriasBase
         }
     }
 
-    private string _nomeDoFiltro;
-    public string NomeDoFiltro
+    private string _nomeFiltro;
+    public string NomeFiltro
     {
-        get => _nomeDoFiltro;
+        get => _nomeFiltro;
         set
         {
-            _nomeDoFiltro = value;
-            OnPropertyChanged(nameof(NomeDoFiltro));
+            _nomeFiltro = value;
+            OnPropertyChanged(nameof(NomeFiltro));
         }
     }
 

@@ -11,5 +11,5 @@ public class Subcategoria : SubcategoriaBase
     public int FiltrarCategoriaId { get; set; }
 
     [NotMapped]
-    public string NomeDoFiltro { get; set; }
+    public string NomeFiltro { get; set; }
 }

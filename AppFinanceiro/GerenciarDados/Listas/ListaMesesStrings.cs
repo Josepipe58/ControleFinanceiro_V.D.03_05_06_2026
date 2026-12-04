@@ -1,32 +1,17 @@
-﻿using System.Globalization;
-
-namespace AppFinanceiro.GerenciarDados.Listas;
+﻿namespace AppFinanceiro.GerenciarDados.Listas;
 
 public class ListaMesesStrings
 {
     public static List<string> ObterListaDeMeses()
     {
-        DateTime mes = DateTime.Now;
-        CultureInfo cultureInfo = Thread.CurrentThread.CurrentCulture;
-        TextInfo textInfo = cultureInfo.TextInfo;
-        string mesAtual = textInfo.ToTitleCase(mes.Month.ToString());
-        mesAtual = (mesAtual == "Agosto") ? "Agôsto" : mesAtual;
-        var listaDeMeses = new List<string>()
+        var culture = Moeda.CulturaBrasil;
+        var meses = new List<string>();
+        for (int i = 1; i <= 12; i++)
         {
-            //mesAtual,
-            "Janeiro",
-            "Fevereiro",
-            "Março",
-            "Abril",
-            "Maio",
-            "Junho",
-            "Julho",
-            "Agôsto",
-            "Setembro",
-            "Outubro",
-            "Novembro",
-            "Dezembro",
-        };
-        return listaDeMeses;
+            var nome = culture.DateTimeFormat.GetMonthName(i);
+            if (!string.IsNullOrWhiteSpace(nome))
+                meses.Add(nome);
+        }
+        return meses;
     }
 }

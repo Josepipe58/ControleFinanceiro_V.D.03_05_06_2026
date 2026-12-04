@@ -4,7 +4,7 @@ using System.Collections.ObjectModel;
 
 namespace AppFinanceiro.ExibirDados.Models;
 
-public class AnoModel : ViewModelBase
+public class FiltrarAnoModel : ViewModelBase
 {
     private int _id;
     public int Id
@@ -17,19 +17,19 @@ public class AnoModel : ViewModelBase
         }
     }
 
-    private string _anoDoCadastro;
-    public string AnoDoCadastro
+    private int _pesquisarAno;
+    public int PesquisarAno
     {
-        get => _anoDoCadastro;
+        get => _pesquisarAno;
         set
         {
-            _anoDoCadastro = value;
-            OnPropertyChanged(nameof(AnoDoCadastro));
+            _pesquisarAno = value;
+            OnPropertyChanged(nameof(PesquisarAno));
         }
     }
 
-    private ObservableCollection<Ano> _listaDeAnos;
-    public ObservableCollection<Ano> ListaDeAnos
+    private ObservableCollection<FiltrarAno> _listaDeAnos;
+    public ObservableCollection<FiltrarAno> ListaDeAnos
     {
         get => _listaDeAnos;
         set

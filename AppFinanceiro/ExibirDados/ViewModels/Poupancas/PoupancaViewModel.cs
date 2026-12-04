@@ -18,10 +18,11 @@ namespace AppFinanceiro.ExibirDados.ViewModels.Poupancas;
 
 public partial class PoupancaViewModel : ViewModelBase
 {
+    public SaldoFinanceiroRepositorio _saldoFinanceiroRepositorio = new();
     public CategoriaRepositorio _categoriaRepositorio = new();
-    public AnoRepositorio _anoRepositorio = new();
+    public FiltrarAnoRepositorio _anoRepositorio = new();
 
-    public AnoModel AnoModel { get; set; } = new();
+    public FiltrarAnoModel FiltrarAnoModel { get; set; } = new();
     public CategoriaModel CategoriaModel { get; set; } = new();
     public SubcategoriaModel SubcategoriaModel { get; set; } = new();
     public PoupancaModel PoupancaModel { get; set; } = new();
@@ -34,8 +35,8 @@ public partial class PoupancaViewModel : ViewModelBase
     private readonly ObservableCollection<Meses> _listaSaldoTotalPoupanca = [];
     public ReadOnlyObservableCollection<Meses> ListaSaldoTotalPoupanca { get; }
 
-    private Ano _filtrarPoupancaPorAno;
-    public Ano FiltrarPoupancaPorAno
+    private FiltrarAno _filtrarPoupancaPorAno;
+    public FiltrarAno FiltrarPoupancaPorAno
     {
         get => _filtrarPoupancaPorAno;
         set
@@ -75,26 +76,46 @@ public partial class PoupancaViewModel : ViewModelBase
         //Carregar DataGrid de valores.
         ListaSaldoTotalPoupanca = new ReadOnlyObservableCollection<Meses>(_listaSaldoTotalPoupanca);
 
-        //Carregar ComboBox de Anos.
-        var listaDeAnos = AnoRepositorio.ObterListaDeAnos().ToList();
-        AnoModel.ListaDeAnos = listaDeAnos != null ? new ObservableCollection<Ano>(listaDeAnos) : [];
+        try
+        {
+            //Carregar ComboBox de Anos.
+            var listaDeAnos = FiltrarAnoRepositorio.ObterListaDeAnos().ToList();
+            FiltrarAnoModel.ListaDeAnos = listaDeAnos != null ? new ObservableCollection<FiltrarAno>(listaDeAnos) : [];
 
-        //Carregar ComboBox de Categorias.
-        var listadecategorias = _categoriaRepositorio.ObterListaDeTodos()?.Where(x => x.FiltrarCategoriaId == 2).ToList();
-        CategoriaModel.ListaDeCategorias = listadecategorias != null ? new ObservableCollection<Categoria>(listadecategorias) : [];
+            //Seleciona o primeiro ano disponível para carregar os dados na abertura da tela.
+            FiltrarPoupancaPorAno = FiltrarAnoModel.ListaDeAnos.FirstOrDefault();
+
+            //Carregar ComboBox de Categorias.
+            var listadecategorias = _categoriaRepositorio.ObterListaDeTodos().Where(x => x.FiltrarCategoriaId == 2).ToList();
+            CategoriaModel.ListaDeCategorias = listadecategorias != null ? new ObservableCollection<Categoria>(listadecategorias) : [];
+
+            //Seleciona a primeira categoria disponível para carregar as subcategorias.
+            CategoriaSelecionada = CategoriaModel.ListaDeCategorias.FirstOrDefault();
+        }
+        catch (Exception ex)
+        {
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
+        }
     }
 
     //Método do evento: "SelectionChanged" entre o ComboBox de Categorias e o ComboBox de Subcategorias.
     private void ObterListaDeSubcategorias()
     {
-        if (CategoriaSelecionada != null)
+        try
         {
-            SubcategoriaModel.ListaDeSubcategorias = [.. SubcategoriaRepositorio.ObterSubcategoriasPorId(CategoriaSelecionada.Id)];
-            SubcategoriaModel.IndiceSelecionadoSubcategoria = 0;
+            if (CategoriaSelecionada != null)
+            {
+                SubcategoriaModel.ListaDeSubcategorias = [.. SubcategoriaRepositorio.ObterSubcategoriasPorId(CategoriaSelecionada.Id)];
+                SubcategoriaModel.IndiceSelecionadoSubcategoria = 0;
+            }
+            else
+            {
+                SubcategoriaModel.ListaDeSubcategorias = [];
+            }
         }
-        else
+        catch (Exception ex)
         {
-            SubcategoriaModel.ListaDeSubcategorias = [];
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
         }
     }
 
@@ -107,15 +128,14 @@ public partial class PoupancaViewModel : ViewModelBase
             if (FiltrarPoupancaPorAno != null)
             {
                 //Carregar DataGrid de dados.
-                listaDePoupancas = [.. PoupancaRepositorio.ObterPoupancaPorAno(Convert.ToInt32(FiltrarPoupancaPorAno.AnoDoCadastro)) ?? []];
+                listaDePoupancas = [.. PoupancaRepositorio.ObterPoupancaPorAno(Convert.ToInt32(FiltrarPoupancaPorAno.PesquisarAno))];
                 _listaDePoupancas.Clear();
                 foreach (var item in listaDePoupancas)
                     _listaDePoupancas.Add(item);
 
                 //Carregar DataGrid de valores.
                 listaSaldoTotalPoupanca = [.. RelatorioPoupancaRepositorio
-                    .RelatorioDoSaldoTotalDaPoupanca(Convert.ToInt32(FiltrarPoupancaPorAno.AnoDoCadastro)) 
-                    ?? new ObservableCollection<Meses>()];
+                    .RelatorioDoSaldoTotalDaPoupanca(Convert.ToInt32(FiltrarPoupancaPorAno.PesquisarAno))];
                 _listaSaldoTotalPoupanca.Clear();
                 foreach (var item in listaSaldoTotalPoupanca)
                     _listaSaldoTotalPoupanca.Add(item);
@@ -123,15 +143,14 @@ public partial class PoupancaViewModel : ViewModelBase
             else
             {
                 //Carregar DataGrid de dados.
-                listaDePoupancas = [.. PoupancaRepositorio.ObterPoupancaPorAno(Convert.ToInt32(DateTime.Now.Year)) ?? []];
+                listaDePoupancas = [.. PoupancaRepositorio.ObterPoupancaPorAno(Convert.ToInt32(DateTime.Now.Year))];
                 _listaDePoupancas.Clear();
                 foreach (var item in listaDePoupancas)
                     _listaDePoupancas.Add(item);
 
                 //Carregar DataGrid de valores.
                 listaSaldoTotalPoupanca = [.. RelatorioPoupancaRepositorio
-                    .RelatorioDoSaldoTotalDaPoupanca(Convert.ToInt32(DateTime.Now.Year)) 
-                    ?? new ObservableCollection<Meses>()];
+                    .RelatorioDoSaldoTotalDaPoupanca(Convert.ToInt32(DateTime.Now.Year))];
                 _listaSaldoTotalPoupanca.Clear();
                 foreach (var item in listaSaldoTotalPoupanca)
                     _listaSaldoTotalPoupanca.Add(item);
@@ -139,8 +158,7 @@ public partial class PoupancaViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            Mensagens.NomeDoMetodo = "ObterListas";
-            Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
             return;
         }
     }
@@ -149,45 +167,62 @@ public partial class PoupancaViewModel : ViewModelBase
     {
         try
         {
+            int ano = FiltrarPoupancaPorAno != null
+                ? Convert.ToInt32(FiltrarPoupancaPorAno.PesquisarAno)
+                : DateTime.Now.Year;
+
             //Saldo da Carteira                    
-            SaldoFinanceiroModel.SaldoDaCarteira = SaldoFinanceiroRepositorio
-                .ObterSaldoDaCarteira(Convert.ToInt32(FiltrarPoupancaPorAno.AnoDoCadastro));
+            SaldoFinanceiroModel.SaldoDaCarteira = _saldoFinanceiroRepositorio
+                .ObterSaldoDaCarteira(ano);
 
             //Saldo da Poupança
-            SaldoFinanceiroModel.SaldoDaPoupanca = SaldoFinanceiroRepositorio
-                .ObterSaldoDaPoupanca(Convert.ToInt32(FiltrarPoupancaPorAno.AnoDoCadastro));
+            SaldoFinanceiroModel.SaldoDaPoupanca = _saldoFinanceiroRepositorio
+                .ObterSaldoDaPoupanca(ano);
 
             //Saldo de Investimentos 
-            SaldoFinanceiroModel.SaldoDeInvestimento = SaldoFinanceiroRepositorio
-                .ObterSaldoDeInvestimento(Convert.ToInt32(FiltrarPoupancaPorAno.AnoDoCadastro));
+            SaldoFinanceiroModel.SaldoDeInvestimento = _saldoFinanceiroRepositorio
+                .ObterSaldoDeInvestimento(ano);
 
             //Saldo Total da Poupança e de Investimentos 
             SaldoFinanceiroModel.SaldoTotal = SaldoFinanceiroModel.SaldoDaPoupanca + SaldoFinanceiroModel.SaldoDeInvestimento;
         }
         catch (Exception ex)
         {
-            Mensagens.NomeDoMetodo = "SaldoDaCarteiraPoupancaEInvestimentos";
-            Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
             return;
         }
     }
 
     public void LimparDados()
     {
-        PoupancaModel.Id = 0;
-        PoupancaModel.Valor = "";
+        try
+        {
+            PoupancaModel.Id = 0;
+            PoupancaModel.Valor = "";
 
-        var listaDePoupancas = new ObservableCollection<Poupanca>(PoupancaRepositorio.ObterPoupancaPorAno(PoupancaModel.Data.Year) ?? []);
+            var listaDePoupancas = new ObservableCollection<Poupanca>(PoupancaRepositorio.ObterPoupancaPorAno(PoupancaModel.Data.Year));
+            _listaDePoupancas.Clear();
+            foreach (var item in listaDePoupancas)
+                _listaDePoupancas.Add(item);
+
+            var listaSaldoTotalPoupanca = new ObservableCollection<Meses>(RelatorioPoupancaRepositorio
+                .RelatorioDoSaldoTotalDaPoupanca(Convert.ToInt32(DateTime.Now.Year)));
+            _listaSaldoTotalPoupanca.Clear();
+            foreach (var item in listaSaldoTotalPoupanca)
+                _listaSaldoTotalPoupanca.Add(item);
+
+            SaldoDaCarteiraPoupancaEInvestimentos();
+        }
+        catch (Exception ex)
+        {
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
+        }
+    }
+
+    public override void Dispose()
+    {
         _listaDePoupancas.Clear();
-        foreach (var item in listaDePoupancas)
-            _listaDePoupancas.Add(item);
-
-        var listaSaldoTotalPoupanca = new ObservableCollection<Meses>(RelatorioPoupancaRepositorio
-            .RelatorioDoSaldoTotalDaPoupanca(Convert.ToInt32(DateTime.Now.Year)) ?? new ObservableCollection<Meses>());
         _listaSaldoTotalPoupanca.Clear();
-        foreach (var item in listaSaldoTotalPoupanca)
-            _listaSaldoTotalPoupanca.Add(item);
-
-        SaldoDaCarteiraPoupancaEInvestimentos();
+        base.Dispose();
     }
 }

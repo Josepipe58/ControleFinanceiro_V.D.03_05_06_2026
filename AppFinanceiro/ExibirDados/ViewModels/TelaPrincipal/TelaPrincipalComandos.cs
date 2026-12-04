@@ -121,16 +121,16 @@ public partial class TelaPrincipalViewModel// TelaPrincipalComandos
         }
     }
 
-    private ICommand _comandoAno;
-    public ICommand ComandoAno
+    private ICommand _comandoFiltrarAno;
+    public ICommand ComandoFiltrarAno
     {
         get
         {
-            _comandoAno ??= new RelayCommand(param =>
+            _comandoFiltrarAno ??= new RelayCommand(param =>
             {
-                TelaControleUsuario = new AnoView();
+                TelaControleUsuario = new FiltrarAnoView();
             });
-            return _comandoAno;
+            return _comandoFiltrarAno;
         }
     }
 

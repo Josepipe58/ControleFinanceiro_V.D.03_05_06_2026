@@ -49,9 +49,9 @@
 
                 <!--| ComboBox Nome do Filtro |-->
                 <ComboBox Name="CbxNomeDeFiltros" Height="40" Width="250" 
-                          Text="{Binding CategoriaModel.NomeDoFiltro, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
-                          DisplayMemberPath="NomeDoFiltro" SelectedValuePath="Id"
-                          ItemsSource="{Binding CategoriaModel.ListaDeFiltrarCategorias}" SelectedIndex="0"
+                          Text="{Binding CategoriaModel.NomeFiltro, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                          DisplayMemberPath="NomeFiltro" SelectedValuePath="Id"
+                          ItemsSource="{Binding CategoriaModel.ListaDeFiltrarCategorias}"
                           Style="{DynamicResource ComboBoxRoxo}" Margin="860,110,0,0"
                           SelectedValue="{Binding CategoriaModel.FiltrarCategoriaId}"
                           SelectedItem="{Binding FiltrarCategoriaSelecionada, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
@@ -78,7 +78,7 @@
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Código" Binding="{Binding FiltrarCategoriaId, StringFormat=\{0:D4\}}" Width="100"
                                             ElementStyle="{StaticResource CentralizarNumeros}"/>
-                        <DataGridTextColumn Header="Nome do Filtro" Binding="{Binding NomeDoFiltro}" Width="250"
+                        <DataGridTextColumn Header="Nome do Filtro" Binding="{Binding NomeFiltro}" Width="250"
                                             ElementStyle="{StaticResource CentralizarStrings}"/>
                         <DataGridTextColumn Header="Código" Binding="{Binding Id, StringFormat=\{0:D4\}}" Width="100"
                                             ElementStyle="{StaticResource CentralizarNumeros}"/>

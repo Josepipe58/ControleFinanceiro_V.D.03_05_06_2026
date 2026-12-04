@@ -1,70 +1,54 @@
 ﻿using AppFinanceiro.AcessarDados;
+using AppFinanceiro.AcessarDados.Entidades;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.ObjectModel;
 
 namespace AppFinanceiro.GerenciarDados.Repositorios;
 
-public abstract class Repositorio<T> : IDisposable where T : class
+/// <summary>
+/// Repositório genérico.
+/// Cada operação cria e descarta o seu próprio <see cref="Contexto"/>,
+/// evitando conexões abertas por tempo indeterminado.
+/// </summary>
+public abstract class Repositorio<T> where T : class
 {
-    public readonly Contexto _contexto;
-
-    public bool Salvar { get; set; } = true;
-
-    public Repositorio()
-    {
-        _contexto = new Contexto();
-    }
-
     public ObservableCollection<T> ObterListaDeTodos()
     {
-        try
-        {
-            return [.. _contexto.Set<T>().AsNoTracking()];
-        }
-        catch (Exception ex)
-        {
-            Mensagens.NomeDoMetodo = "ObterListaDeTodos";
-            Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
-            return [];
-        }
+        using Contexto contexto = new();
+        return [.. contexto.Set<T>().AsNoTracking()];
+    }
+
+    /// <summary>
+    /// Consulta compartilhada pelos repositórios concretos: todos os registros
+    /// cujo < see cref="EntidadeBase.Data"/> pertence ao ano informado.
+    /// </summary>
+    protected static ObservableCollection<T> ObterPorAno(int ano)
+    {
+        using Contexto contexto = new();
+        return [.. contexto.Set<T>()
+            .AsNoTracking()
+            .Where(x => EF.Property<DateTime>(x, nameof(EntidadeBase.Data)).Year == ano)
+            .OrderByDescending(x => EF.Property<int>(x, nameof(EntidadeBase.Id)))];
     }
 
     public void Adicionar(T entity)
     {
-        _contexto.Set<T>().Add(entity);
-        if (Salvar)
-        {
-            SalvarAlteracoes();
-        }
+        using Contexto contexto = new();
+        contexto.Set<T>().Add(entity);
+        contexto.SaveChanges();
     }
 
     public void Editar(T entity)
     {
-        _contexto.Entry(entity).State = EntityState.Modified;
-        if (Salvar)
-        {
-            SalvarAlteracoes();
-        }
+        using Contexto contexto = new();
+        contexto.Entry(entity).State = EntityState.Modified;
+        contexto.SaveChanges();
     }
 
     public void Excluir(T entity)
     {
-        _contexto.Set<T>().Remove(entity);
-        if (Salvar)
-        {
-            SalvarAlteracoes();
-        }
-    }
-
-    public void SalvarAlteracoes()
-    {
-        _contexto.SaveChanges();
-    }
-
-    public void Dispose()
-    {
-        //Limpar conexões do Banco de Dados.
-        _contexto.Dispose();
-        GC.SuppressFinalize(this);
+        using Contexto contexto = new();
+        contexto.Set<T>().Remove(entity);
+        contexto.SaveChanges();
     }
 }

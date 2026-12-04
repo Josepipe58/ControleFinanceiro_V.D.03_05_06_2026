@@ -1,6 +1,7 @@
 ﻿using AppFinanceiro.AcessarDados.Entidades;
 using AppFinanceiro.ExibirDados.Comandos;
 using AppFinanceiro.ExibirDados.Models.Categorias;
+using AppFinanceiro.GerenciarDados;
 using AppFinanceiro.GerenciarDados.Repositorios;
 using AppFinanceiro.GerenciarDados.Repositorios.Categorias;
 
@@ -29,38 +30,65 @@ public partial class CategoriaViewModel : ViewModelBase
 
     public CategoriaViewModel()
     {
-        //Carregar ComboBox de Filtrar Categorias
-        CategoriaModel.ListaDeFiltrarCategorias = [];
-        CategoriaModel.ListaDeFiltrarCategorias = _filtrarCategoriaRepositorio.ObterListaDeTodos();
+        try
+        {
+            //Carregar ComboBox de Filtrar Categorias
+            CategoriaModel.ListaDeFiltrarCategorias = [];
+            CategoriaModel.ListaDeFiltrarCategorias = _filtrarCategoriaRepositorio.ObterListaDeTodos();
 
-        //Carregar DataGrid de Categorias.
-        CategoriaModel.ListaDeCategorias = [];
-        CategoriaModel.ListaDeCategorias = [.. CategoriaRepositorio.ObterCategorias().Where(x => x.FiltrarCategoriaId == 1)];
+            //Carregar DataGrid de Categorias.
+            CategoriaModel.ListaDeCategorias = [];
+            CategoriaModel.ListaDeCategorias = [.. CategoriaRepositorio.ObterCategorias().Where(x => x.FiltrarCategoriaId == 1)];
+
+            //Seleciona o primeiro filtro disponível para carregar as categorias.
+            var filtroPadrao = CategoriaModel.ListaDeFiltrarCategorias.FirstOrDefault();
+            if (filtroPadrao != null)
+            {
+                CategoriaModel.FiltrarCategoriaId = filtroPadrao.Id;
+                FiltrarCategoriaSelecionada = filtroPadrao;
+            }
+        }
+        catch (Exception ex)
+        {
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
+        }
     }
 
     private void ObterListaDeCategorias()
     {
-        if (FiltrarCategoriaSelecionada != null)
+        try
         {
-            CategoriaModel.ListaDeCategorias = [.. CategoriaRepositorio.ObterCategorias()
-                .Where(x => x.NomeDoFiltro == FiltrarCategoriaSelecionada.NomeDoFiltro)];
-
+            if (FiltrarCategoriaSelecionada != null)
+            {
+                CategoriaModel.ListaDeCategorias = [.. CategoriaRepositorio.ObterCategorias()
+                    .Where(x => x.NomeFiltro == FiltrarCategoriaSelecionada.NomeFiltro)];
+            }
+            else
+            {
+                CategoriaModel.ListaDeCategorias = [];
+            }
         }
-        else
+        catch (Exception ex)
         {
-            CategoriaModel.ListaDeCategorias = [];
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
         }
     }
 
     public void LimparDados()
     {
+        try
+        {
+            CategoriaModel.Id = 0;
+            CategoriaModel.NomeCategoria = null;
 
-        CategoriaModel.Id = 0;
-        CategoriaModel.NomeCategoria = null;
-
-        //Carregar DataGrid de Categorias.
-        CategoriaModel.ListaDeCategorias = [];
-        CategoriaModel.ListaDeCategorias = [.. CategoriaRepositorio.ObterCategorias()
-            .Where(x => x.NomeDoFiltro == CategoriaModel.NomeDoFiltro)];
+            //Carregar DataGrid de Categorias.
+            CategoriaModel.ListaDeCategorias = [];
+            CategoriaModel.ListaDeCategorias = [.. CategoriaRepositorio.ObterCategorias()
+                .Where(x => x.NomeFiltro == CategoriaModel.NomeFiltro)];
+        }
+        catch (Exception ex)
+        {
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
+        }
     }
 }

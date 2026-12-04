@@ -18,10 +18,11 @@ namespace AppFinanceiro.ExibirDados.ViewModels.Investimentos;
 
 public partial class InvestimentoViewModel : ViewModelBase
 {
+    public SaldoFinanceiroRepositorio _saldoFinanceiroRepositorio = new();
     public CategoriaRepositorio _categoriaRepositorio = new();
-    public AnoRepositorio _anoRepositorio = new();
+    public FiltrarAnoRepositorio _anoRepositorio = new();
 
-    public AnoModel AnoModel { get; set; } = new();
+    public FiltrarAnoModel FiltrarAnoModel { get; set; } = new();
     public CategoriaModel CategoriaModel { get; set; } = new();
     public SubcategoriaModel SubcategoriaModel { get; set; } = new();
     public InvestimentoModel InvestimentoModel { get; set; } = new();
@@ -34,8 +35,8 @@ public partial class InvestimentoViewModel : ViewModelBase
     private readonly ObservableCollection<Meses> _listaSaldoTotalInvestimento = [];
     public ReadOnlyObservableCollection<Meses> ListaSaldoTotalInvestimento { get; }
 
-    private Ano _filtrarInvestimentoPorAno;
-    public Ano FiltrarInvestimentoPorAno
+    private FiltrarAno _filtrarInvestimentoPorAno;
+    public FiltrarAno FiltrarInvestimentoPorAno
     {
         get => _filtrarInvestimentoPorAno;
         set
@@ -75,27 +76,47 @@ public partial class InvestimentoViewModel : ViewModelBase
         //Carregar DataGrid de valores.
         ListaSaldoTotalInvestimento = new ReadOnlyObservableCollection<Meses>(_listaSaldoTotalInvestimento);
 
-        //Carregar ComboBox de Anos.
-        var listaDeAnos = AnoRepositorio.ObterListaDeAnos().ToList();
-        AnoModel.ListaDeAnos = listaDeAnos != null ? new ObservableCollection<Ano>(listaDeAnos) : [];
+        try
+        {
+            //Carregar ComboBox de Anos.
+            var listaDeAnos = FiltrarAnoRepositorio.ObterListaDeAnos().ToList();
+            FiltrarAnoModel.ListaDeAnos = listaDeAnos != null ? new ObservableCollection<FiltrarAno>(listaDeAnos) : [];
 
-        //Carregar ComboBox de Categorias.
-        var listadecategorias = _categoriaRepositorio.ObterListaDeTodos()?.Where(x => x.FiltrarCategoriaId == 4).ToList();
-        CategoriaModel.ListaDeCategorias = listadecategorias != null ? new ObservableCollection<Categoria>(listadecategorias) : [];
+            //Seleciona o primeiro ano disponível para carregar os dados na abertura da tela.
+            FiltrarInvestimentoPorAno = FiltrarAnoModel.ListaDeAnos.FirstOrDefault();
+
+            //Carregar ComboBox de Categorias.
+            var listadecategorias = _categoriaRepositorio.ObterListaDeTodos().Where(x => x.FiltrarCategoriaId == 4).ToList();
+            CategoriaModel.ListaDeCategorias = listadecategorias != null ? new ObservableCollection<Categoria>(listadecategorias) : [];
+
+            //Seleciona a primeira categoria disponível para carregar as subcategorias.
+            CategoriaSelecionada = CategoriaModel.ListaDeCategorias.FirstOrDefault();
+        }
+        catch (Exception ex)
+        {
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
+        }
     }
 
     //Método do evento: "SelectionChanged" entre o ComboBox de Categorias e o ComboBox de Subcategorias.
     private void ObterListaDeSubcategorias()
     {
-        if (CategoriaSelecionada != null)
+        try
         {
-            SubcategoriaModel.ListaDeSubcategorias = [.. SubcategoriaRepositorio
-                .ObterSubcategoriasPorId(CategoriaSelecionada.Id).ToList()];
-            SubcategoriaModel.IndiceSelecionadoSubcategoria = 0;
+            if (CategoriaSelecionada != null)
+            {
+                SubcategoriaModel.ListaDeSubcategorias = [.. SubcategoriaRepositorio
+                    .ObterSubcategoriasPorId(CategoriaSelecionada.Id).ToList()];
+                SubcategoriaModel.IndiceSelecionadoSubcategoria = 0;
+            }
+            else
+            {
+                SubcategoriaModel.ListaDeSubcategorias = [];
+            }
         }
-        else
+        catch (Exception ex)
         {
-            SubcategoriaModel.ListaDeSubcategorias = [];
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
         }
     }
 
@@ -109,15 +130,14 @@ public partial class InvestimentoViewModel : ViewModelBase
             {
                 //Carregar DataGrid de dados.
                 listaDeInvestimentos = [.. InvestimentoRepositorio
-                    .ObterInvestimentoPorAno(Convert.ToInt32(FiltrarInvestimentoPorAno.AnoDoCadastro)) ?? [] ];
+                    .ObterInvestimentoPorAno(Convert.ToInt32(FiltrarInvestimentoPorAno.PesquisarAno))];
                 _listaDeInvestimentos.Clear();
                 foreach (var item in listaDeInvestimentos)
                     _listaDeInvestimentos.Add(item);
 
                 //Carregar DataGrid de valores
                 listaSaldoTotalInvestimento = [.. RelatorioInvestimentoRepositorio
-                    .RelatorioDoSaldoTotalDeInvestimentos(Convert.ToInt32(FiltrarInvestimentoPorAno.AnoDoCadastro)) 
-                    ?? new ObservableCollection<Meses>()];
+                    .RelatorioDoSaldoTotalDeInvestimentos(Convert.ToInt32(FiltrarInvestimentoPorAno.PesquisarAno))];
                 _listaSaldoTotalInvestimento.Clear();
                 foreach (var item in listaSaldoTotalInvestimento)
                     _listaSaldoTotalInvestimento.Add(item);
@@ -125,14 +145,14 @@ public partial class InvestimentoViewModel : ViewModelBase
             else
             {
                 //Carregar DataGrid de dados.
-                listaDeInvestimentos = [.. InvestimentoRepositorio.ObterInvestimentoPorAno(Convert.ToInt32(DateTime.Now.Year)) ?? [] ];
+                listaDeInvestimentos = [.. InvestimentoRepositorio.ObterInvestimentoPorAno(Convert.ToInt32(DateTime.Now.Year))];
                 _listaDeInvestimentos.Clear();
                 foreach (var item in listaDeInvestimentos)
                     _listaDeInvestimentos.Add(item);
 
                 //Carregar DataGrid de valores.
                 listaSaldoTotalInvestimento = [.. RelatorioInvestimentoRepositorio
-                    .RelatorioDoSaldoTotalDeInvestimentos(Convert.ToInt32(DateTime.Now.Year)) ?? new ObservableCollection<Meses>()];
+                    .RelatorioDoSaldoTotalDeInvestimentos(Convert.ToInt32(DateTime.Now.Year))];
                 _listaSaldoTotalInvestimento.Clear();
                 foreach (var item in listaSaldoTotalInvestimento)
                     _listaSaldoTotalInvestimento.Add(item);
@@ -140,8 +160,7 @@ public partial class InvestimentoViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            Mensagens.NomeDoMetodo = "ObterListas";
-            Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
             return;
         }
     }
@@ -150,46 +169,63 @@ public partial class InvestimentoViewModel : ViewModelBase
     {
         try
         {
+            int ano = FiltrarInvestimentoPorAno != null
+                ? Convert.ToInt32(FiltrarInvestimentoPorAno.PesquisarAno)
+                : DateTime.Now.Year;
+
             //Saldo da Carteira                    
-            SaldoFinanceiroModel.SaldoDaCarteira = SaldoFinanceiroRepositorio
-                .ObterSaldoDaCarteira(Convert.ToInt32(FiltrarInvestimentoPorAno.AnoDoCadastro));
+            SaldoFinanceiroModel.SaldoDaCarteira = _saldoFinanceiroRepositorio
+                .ObterSaldoDaCarteira(ano);
 
             //Saldo da Poupança
-            SaldoFinanceiroModel.SaldoDaPoupanca = SaldoFinanceiroRepositorio
-                .ObterSaldoDaPoupanca(Convert.ToInt32(FiltrarInvestimentoPorAno.AnoDoCadastro));
+            SaldoFinanceiroModel.SaldoDaPoupanca = _saldoFinanceiroRepositorio
+                .ObterSaldoDaPoupanca(ano);
 
             //Saldo de Investimentos 
-            SaldoFinanceiroModel.SaldoDeInvestimento = SaldoFinanceiroRepositorio
-                .ObterSaldoDeInvestimento(Convert.ToInt32(FiltrarInvestimentoPorAno.AnoDoCadastro));
+            SaldoFinanceiroModel.SaldoDeInvestimento = _saldoFinanceiroRepositorio
+                .ObterSaldoDeInvestimento(ano);
 
             //Saldo Total da Poupança e de Investimentos 
             SaldoFinanceiroModel.SaldoTotal = SaldoFinanceiroModel.SaldoDaPoupanca + SaldoFinanceiroModel.SaldoDeInvestimento;
         }
         catch (Exception ex)
         {
-            Mensagens.NomeDoMetodo = "SaldoDaCarteiraPoupancaEInvestimentos";
-            Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
             return;
         }
     }
 
     public void LimparDados()
     {
-        InvestimentoModel.Id = 0;
-        InvestimentoModel.Valor = "";
+        try
+        {
+            InvestimentoModel.Id = 0;
+            InvestimentoModel.Valor = "";
 
-        var listaDeInvestimentos = new ObservableCollection<Investimento>(InvestimentoRepositorio
-            .ObterInvestimentoPorAno(InvestimentoModel.Data.Year) ?? []);
+            var listaDeInvestimentos = new ObservableCollection<Investimento>(InvestimentoRepositorio
+                .ObterInvestimentoPorAno(InvestimentoModel.Data.Year));
+            _listaDeInvestimentos.Clear();
+            foreach (var item in listaDeInvestimentos)
+                _listaDeInvestimentos.Add(item);
+
+            var listaSaldoTotalInvestimento = new ObservableCollection<Meses>(RelatorioInvestimentoRepositorio
+                .RelatorioDoSaldoTotalDeInvestimentos(Convert.ToInt32(DateTime.Now.Year)));
+            _listaSaldoTotalInvestimento.Clear();
+            foreach (var item in listaSaldoTotalInvestimento)
+                _listaSaldoTotalInvestimento.Add(item);
+
+            SaldoDaCarteiraPoupancaEInvestimentos();
+        }
+        catch (Exception ex)
+        {
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
+        }
+    }
+
+    public override void Dispose()
+    {
         _listaDeInvestimentos.Clear();
-        foreach (var item in listaDeInvestimentos)
-            _listaDeInvestimentos.Add(item);
-
-        var listaSaldoTotalInvestimento = new ObservableCollection<Meses>(RelatorioInvestimentoRepositorio
-            .RelatorioDoSaldoTotalDeInvestimentos(Convert.ToInt32(DateTime.Now.Year)) ?? new ObservableCollection<Meses>());
         _listaSaldoTotalInvestimento.Clear();
-        foreach (var item in listaSaldoTotalInvestimento)
-            _listaSaldoTotalInvestimento.Add(item);
-
-        SaldoDaCarteiraPoupancaEInvestimentos();
+        base.Dispose();
     }
 }

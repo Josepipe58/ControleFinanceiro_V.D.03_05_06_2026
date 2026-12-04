@@ -18,11 +18,11 @@ namespace AppFinanceiro.ExibirDados.ViewModels.Despesas;
 
 public partial class DespesaViewModel : ViewModelBase
 {
+    public SaldoFinanceiroRepositorio _saldoFinanceiroRepositorio = new();
     public CategoriaRepositorio _categoriaRepositorio = new();
-    public AnoRepositorio _anoRepositorio = new();
-    //public ObservableCollection<Despesa> listaDeDespesas = [];   
+    public FiltrarAnoRepositorio _anoRepositorio = new();
 
-    public AnoModel AnoModel { get; set; } = new();
+    public FiltrarAnoModel FiltrarAnoModel { get; set; } = new();
     public CategoriaModel CategoriaModel { get; set; } = new();
     public SubcategoriaModel SubcategoriaModel { get; set; } = new();
     public DespesaModel DespesaModel { get; set; } = new();
@@ -34,8 +34,8 @@ public partial class DespesaViewModel : ViewModelBase
     private readonly ObservableCollection<Meses> _listaDeDespesasGerais = [];
     public ReadOnlyObservableCollection<Meses> ListaDeDespesasGerais { get; }
 
-    private Ano _filtrarDespesaPorAno;
-    public Ano FiltrarDespesaPorAno
+    private FiltrarAno _filtrarDespesaPorAno;
+    public FiltrarAno FiltrarDespesaPorAno
     {
         get => _filtrarDespesaPorAno;
         set
@@ -75,27 +75,47 @@ public partial class DespesaViewModel : ViewModelBase
         //Carregar DataGrid de valores.
         ListaDeDespesasGerais = new ReadOnlyObservableCollection<Meses>(_listaDeDespesasGerais);
 
-        //Carregar ComboBox de Anos.
-        var listaDeAnos = AnoRepositorio.ObterListaDeAnos().ToList();
-        AnoModel.ListaDeAnos = listaDeAnos != null ? new ObservableCollection<Ano>(listaDeAnos) : [];
+        try
+        {
+            //Carregar ComboBox de Anos.
+            var listaDeAnos = FiltrarAnoRepositorio.ObterListaDeAnos().ToList();
+            FiltrarAnoModel.ListaDeAnos = listaDeAnos != null ? new ObservableCollection<FiltrarAno>(listaDeAnos) : [];
 
-        //Carregar ComboBox de Categorias.
-        var listadecategorias = _categoriaRepositorio.ObterListaDeTodos()?.Where(x => x.FiltrarCategoriaId == 1).ToList();
-        CategoriaModel.ListaDeCategorias = listadecategorias != null ? new ObservableCollection<Categoria>(listadecategorias) : [];
+            //Seleciona o primeiro ano disponível para carregar os dados na abertura da tela.
+            FiltrarDespesaPorAno = FiltrarAnoModel.ListaDeAnos.FirstOrDefault();
+
+            //Carregar ComboBox de Categorias.
+            var listadecategorias = _categoriaRepositorio.ObterListaDeTodos().Where(x => x.FiltrarCategoriaId == 1).ToList();
+            CategoriaModel.ListaDeCategorias = listadecategorias != null ? new ObservableCollection<Categoria>(listadecategorias) : [];
+
+            //Seleciona a primeira categoria disponível para carregar as subcategorias.
+            CategoriaSelecionada = CategoriaModel.ListaDeCategorias.FirstOrDefault();
+        }
+        catch (Exception ex)
+        {
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
+        }
     }
 
     //Método do evento: "SelectionChanged" entre o ComboBox de Categorias e o ComboBox de SubCategorias.
     private void ObterListaDeSubcategorias()
     {
-        if (CategoriaSelecionada != null)
+        try
         {
-            SubcategoriaModel.ListaDeSubcategorias = [.. SubcategoriaRepositorio
-                .ObterSubcategoriasPorId(CategoriaSelecionada.Id) ?? []];
-            SubcategoriaModel.IndiceSelecionadoSubcategoria = 0;
+            if (CategoriaSelecionada != null)
+            {
+                SubcategoriaModel.ListaDeSubcategorias = [.. SubcategoriaRepositorio
+                    .ObterSubcategoriasPorId(CategoriaSelecionada.Id)];
+                SubcategoriaModel.IndiceSelecionadoSubcategoria = 0;
+            }
+            else
+            {
+                SubcategoriaModel.ListaDeSubcategorias = [];
+            }
         }
-        else
+        catch (Exception ex)
         {
-            SubcategoriaModel.ListaDeSubcategorias = [];
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
         }
     }
 
@@ -108,15 +128,14 @@ public partial class DespesaViewModel : ViewModelBase
             if (FiltrarDespesaPorAno != null)
             {
                 //Carregar DataGrid de dados.
-                listaDeDespesas = [.. DespesaRepositorio.ObterDespesaPorAno(Convert.ToInt32(FiltrarDespesaPorAno.AnoDoCadastro)) ?? []];
+                listaDeDespesas = [.. DespesaRepositorio.ObterDespesaPorAno(Convert.ToInt32(FiltrarDespesaPorAno.PesquisarAno))];
                 _listaDeDespesas.Clear();
                 foreach (var item in listaDeDespesas)
                     _listaDeDespesas.Add(item);
 
                 //Carregar DataGrid de valores.
                 listaDeDespesasGerais = [.. RelatorioDespesaRepositorio
-                    .RelatorioDeDespesasGerais(Convert.ToInt32(FiltrarDespesaPorAno.AnoDoCadastro)) 
-                    ?? new ObservableCollection<Meses>() ];
+                    .RelatorioDeDespesasGerais(Convert.ToInt32(FiltrarDespesaPorAno.PesquisarAno))];
                 _listaDeDespesasGerais.Clear();
                 foreach (var item in listaDeDespesasGerais)
                     _listaDeDespesasGerais.Add(item);
@@ -124,15 +143,14 @@ public partial class DespesaViewModel : ViewModelBase
             else
             {
                 //Carregar DataGrid de dados.
-                listaDeDespesas = [.. DespesaRepositorio.ObterDespesaPorAno(Convert.ToInt32(DateTime.Now.Year)) ?? [] ];
+                listaDeDespesas = [.. DespesaRepositorio.ObterDespesaPorAno(Convert.ToInt32(DateTime.Now.Year))];
                 _listaDeDespesas.Clear();
                 foreach (var item in listaDeDespesas)
                     _listaDeDespesas.Add(item);
 
                 //Carregar DataGrid de valores.
                 listaDeDespesasGerais = [.. RelatorioDespesaRepositorio
-                    .RelatorioDeDespesasGerais(Convert.ToInt32(DateTime.Now.Year)) 
-                    ?? new ObservableCollection<Meses>()];
+                    .RelatorioDeDespesasGerais(Convert.ToInt32(DateTime.Now.Year))];
                 _listaDeDespesasGerais.Clear();
                 foreach (var item in listaDeDespesasGerais)
                     _listaDeDespesasGerais.Add(item);
@@ -140,8 +158,7 @@ public partial class DespesaViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            Mensagens.NomeDoMetodo = "ObterListas";
-            Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
             return;
         }
     }
@@ -150,47 +167,63 @@ public partial class DespesaViewModel : ViewModelBase
     {
         try
         {
+            int ano = FiltrarDespesaPorAno != null
+                ? Convert.ToInt32(FiltrarDespesaPorAno.PesquisarAno)
+                : DateTime.Now.Year;
+
             //Saldo da Carteira                    
-            SaldoFinanceiroModel.SaldoDaCarteira = SaldoFinanceiroRepositorio
-                .ObterSaldoDaCarteira(Convert.ToInt32(FiltrarDespesaPorAno.AnoDoCadastro));
+            SaldoFinanceiroModel.SaldoDaCarteira = _saldoFinanceiroRepositorio
+                .ObterSaldoDaCarteira(ano);
 
             //Saldo da Poupança
-            SaldoFinanceiroModel.SaldoDaPoupanca = SaldoFinanceiroRepositorio
-                .ObterSaldoDaPoupanca(Convert.ToInt32(FiltrarDespesaPorAno.AnoDoCadastro));
+            SaldoFinanceiroModel.SaldoDaPoupanca = _saldoFinanceiroRepositorio
+                .ObterSaldoDaPoupanca(ano);
 
             //Saldo de Investimentos 
-            SaldoFinanceiroModel.SaldoDeInvestimento = SaldoFinanceiroRepositorio
-                .ObterSaldoDeInvestimento(Convert.ToInt32(FiltrarDespesaPorAno.AnoDoCadastro));
+            SaldoFinanceiroModel.SaldoDeInvestimento = _saldoFinanceiroRepositorio
+                .ObterSaldoDeInvestimento(ano);
 
             //Saldo Total da Poupança e de Investimentos 
             SaldoFinanceiroModel.SaldoTotal = SaldoFinanceiroModel.SaldoDaPoupanca + SaldoFinanceiroModel.SaldoDeInvestimento;
         }
         catch (Exception ex)
         {
-            Mensagens.NomeDoMetodo = "SaldoDaCarteiraPoupancaEInvestimentos";
-            Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
             return;
         }
     }
 
     public void LimparDados()
     {
-        DespesaModel.Id = 0;
-        DespesaModel.Valor = "";
+        try
+        {
+            DespesaModel.Id = 0;
+            DespesaModel.Valor = "";
 
-        var listaDeDespesas = new ObservableCollection<Despesa>(DespesaRepositorio
-            .ObterDespesaPorAno(DespesaModel.Data.Year) ?? []);
+            var listaDeDespesas = new ObservableCollection<Despesa>(DespesaRepositorio
+                .ObterDespesaPorAno(DespesaModel.Data.Year));
+            _listaDeDespesas.Clear();
+            foreach (var item in listaDeDespesas)
+                _listaDeDespesas.Add(item);
+
+            var listaDeDespesasGerais = new ObservableCollection<Meses>(RelatorioDespesaRepositorio
+                .RelatorioDeDespesasGerais(Convert.ToInt32(DateTime.Now.Year)));
+            _listaDeDespesasGerais.Clear();
+            foreach (var item in listaDeDespesasGerais)
+                _listaDeDespesasGerais.Add(item);
+
+            SaldoDaCarteiraPoupancaEInvestimentos();
+        }
+        catch (Exception ex)
+        {
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
+        }
+    }
+
+    public override void Dispose()
+    {
         _listaDeDespesas.Clear();
-        foreach (var item in listaDeDespesas)
-            _listaDeDespesas.Add(item);
-
-        var listaDeDespesasGerais = new ObservableCollection<Meses>(RelatorioDespesaRepositorio
-            .RelatorioDeDespesasGerais(Convert.ToInt32(DateTime.Now.Year))
-            ?? new ObservableCollection<Meses>());
         _listaDeDespesasGerais.Clear();
-        foreach (var item in listaDeDespesasGerais)
-            _listaDeDespesasGerais.Add(item);
-
-        SaldoDaCarteiraPoupancaEInvestimentos();
+        base.Dispose();
     }
 }

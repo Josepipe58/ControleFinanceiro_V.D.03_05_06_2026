@@ -13,7 +13,7 @@ namespace AppFinanceiro.ExibirDados.ViewModels.Relatorios;
 
 public class RelatorioInvestimentoViewModel : ViewModelBase
 {
-    public AnoModel AnoModel { get; set; } = new();
+    public FiltrarAnoModel FiltrarAnoModel { get; set; } = new();
 
     //Lista do Saldo Total da Poupança, Receitas e Investimentos.
     private readonly ObservableCollection<Meses> _listaSaldoTotalPoupancaReceitasInvestimentos = [];
@@ -28,8 +28,8 @@ public class RelatorioInvestimentoViewModel : ViewModelBase
     private readonly ObservableCollection<Meses> _listaJurosDaPoupancaEInvestimentos = [];
     public ReadOnlyObservableCollection<Meses> ListaJurosDaPoupancaEInvestimentos { get; }
 
-    private Ano _filtrarInvestimentoPorAno;
-    public Ano FiltrarInvestimentoPorAno
+    private FiltrarAno _filtrarInvestimentoPorAno;
+    public FiltrarAno FiltrarInvestimentoPorAno
     {
         get => _filtrarInvestimentoPorAno;
         set
@@ -61,9 +61,24 @@ public class RelatorioInvestimentoViewModel : ViewModelBase
         //Carregar DataGrid dos Juros da Poupança de Investimento.
         ListaJurosDaPoupancaEInvestimentos = new ReadOnlyObservableCollection<Meses>(_listaJurosDaPoupancaEInvestimentos);
 
-        //Carregar ComboBox de Anos.
-        var listaDeAnos = AnoRepositorio.ObterListaDeAnos().ToList();
-        AnoModel.ListaDeAnos = listaDeAnos != null ? new ObservableCollection<Ano>(listaDeAnos) : [];
+        try
+        {
+            //Carregar ComboBox de Anos.
+            var listaDeAnos = FiltrarAnoRepositorio.ObterListaDeAnos().ToList();
+            FiltrarAnoModel.ListaDeAnos = listaDeAnos != null ? new ObservableCollection<FiltrarAno>(listaDeAnos) : [];
+
+            //Seleciona o primeiro ano disponível para carregar o relatório na abertura da tela.
+            var anoPadrao = FiltrarAnoModel.ListaDeAnos.FirstOrDefault();
+            if (anoPadrao != null)
+            {
+                FiltrarAnoModel.PesquisarAno = anoPadrao.PesquisarAno;
+                FiltrarInvestimentoPorAno = anoPadrao;
+            }
+        }
+        catch (Exception ex)
+        {
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
+        }
     }
 
     public void RelatoriosDeInvestimento()
@@ -71,12 +86,12 @@ public class RelatorioInvestimentoViewModel : ViewModelBase
         try
         {
             int anoSelecionado = 0;
-            if (!string.IsNullOrEmpty(AnoModel.AnoDoCadastro))
-                anoSelecionado = Convert.ToInt32(AnoModel.AnoDoCadastro);
+            if (FiltrarAnoModel.PesquisarAno > 0)
+                anoSelecionado = FiltrarAnoModel.PesquisarAno;
 
             //Saldo Total da Poupança, Receitas e Investimentos.
             var listaSaldoTotalPoupancaReceitasInvestimentos = RelatorioPoupancaRepositorio
-                .RelatorioDoSaldoTotalDaPoupancaReceitasEInvestimentos(anoSelecionado) ?? [];
+                .RelatorioDoSaldoTotalDaPoupancaReceitasEInvestimentos(anoSelecionado);
 
             _listaSaldoTotalPoupancaReceitasInvestimentos.Clear();
             foreach (var item in listaSaldoTotalPoupancaReceitasInvestimentos)
@@ -84,7 +99,7 @@ public class RelatorioInvestimentoViewModel : ViewModelBase
 
             //Saldo Total de Investimento.
             var listaSaldoTotalInvestimento = RelatorioInvestimentoRepositorio
-                .RelatorioDoSaldoTotalDeInvestimentos(anoSelecionado) ?? [];
+                .RelatorioDoSaldoTotalDeInvestimentos(anoSelecionado);
 
             _listaSaldoTotalInvestimento.Clear();
             foreach (var item in listaSaldoTotalInvestimento)
@@ -92,7 +107,7 @@ public class RelatorioInvestimentoViewModel : ViewModelBase
 
             //Juros de Investimento.
             var listaJurosDeInvestimento = RelatorioInvestimentoRepositorio
-                .RelatorioDosJurosDeInvestimentos(anoSelecionado) ?? [];
+                .RelatorioDosJurosDeInvestimentos(anoSelecionado);
 
             _listaJurosDeInvestimento.Clear();
             foreach (var item in listaJurosDeInvestimento)
@@ -100,7 +115,7 @@ public class RelatorioInvestimentoViewModel : ViewModelBase
 
             //Juros da Poupança de Investimento.
             var listaJurosDaPoupancaEInvestimentos = RelatorioInvestimentoRepositorio
-                .RelatorioDeJurosDaPoupancaEInvestimentos(anoSelecionado) ?? [];
+                .RelatorioDeJurosDaPoupancaEInvestimentos(anoSelecionado);
 
             _listaJurosDaPoupancaEInvestimentos.Clear();
             foreach (var item in listaJurosDaPoupancaEInvestimentos)
@@ -108,8 +123,7 @@ public class RelatorioInvestimentoViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            Mensagens.NomeDoMetodo = "RelatoriosDaInvestimento";
-            Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
             return;
         }
     }
@@ -123,17 +137,25 @@ public class RelatorioInvestimentoViewModel : ViewModelBase
             {
                 try
                 {
-                    AnoModel.AnoDoCadastro = DateTime.Now.Year.ToString();
+                    FiltrarAnoModel.PesquisarAno = DateTime.Now.Year;
                     RelatoriosDeInvestimento();
                 }
                 catch (Exception ex)
                 {
-                    Mensagens.NomeDoMetodo = "Atualizar";
-                    Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                    Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                     return;
                 }
             });
             return _comandoAtualizarRelatorios;
         }
+    }
+
+    public override void Dispose()
+    {
+        _listaSaldoTotalPoupancaReceitasInvestimentos.Clear();
+        _listaSaldoTotalInvestimento.Clear();
+        _listaJurosDeInvestimento.Clear();
+        _listaJurosDaPoupancaEInvestimentos.Clear();
+        base.Dispose();
     }
 }

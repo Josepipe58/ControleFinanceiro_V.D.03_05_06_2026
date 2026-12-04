@@ -25,11 +25,17 @@ public partial class PoupancaViewModel //PoupancaComandos
 
                 if (poupancaModel.Id == 0 && !string.IsNullOrEmpty(poupancaModel.Valor))
                 {
+                    if (!Moeda.TryParse(poupancaModel.Valor, out decimal valor))
+                    {
+                        Mensagens.ValorInvalido();
+                        return;
+                    }
+
                     Poupanca poupanca = new()
                     {
                         NomeCategoria = poupancaModel.NomeCategoria,
                         NomeSubcategoria = poupancaModel.NomeSubcategoria,
-                        Valor = Convert.ToDecimal(poupancaModel.Valor.ToString().Replace("R$", "")),
+                        Valor = valor,
                         Tipo = poupancaModel.Tipo,
                         Data = poupancaModel.Data,
                     };
@@ -37,7 +43,7 @@ public partial class PoupancaViewModel //PoupancaComandos
                     {
                         NomeCategoria = poupancaModel.NomeCategoria,
                         NomeSubcategoria = poupancaModel.NomeSubcategoria,
-                        Valor = Convert.ToDecimal(poupancaModel.Valor.ToString().Replace("R$", "")),
+                        Valor = valor,
                         Tipo = poupancaModel.Tipo,
                         Data = poupancaModel.Data,
                     };
@@ -59,8 +65,7 @@ public partial class PoupancaViewModel //PoupancaComandos
                         }
                         catch (Exception ex)
                         {
-                            Mensagens.NomeDoMetodo = "Adicionar";
-                            Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                         }
                     }
                     else
@@ -74,8 +79,7 @@ public partial class PoupancaViewModel //PoupancaComandos
                         }
                         catch (Exception ex)
                         {
-                            Mensagens.NomeDoMetodo = "Adicionar";
-                            Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                             return;
                         }
                     }
@@ -115,7 +119,7 @@ public partial class PoupancaViewModel //PoupancaComandos
                             Id = poupancaModel.Id,
                             NomeCategoria = poupancaModel.NomeCategoria,
                             NomeSubcategoria = poupancaModel.NomeSubcategoria,
-                            Valor = Convert.ToDecimal(poupancaModel.Valor.ToString().Replace("R$", "")),
+                            Valor = Moeda.Parsear(poupancaModel.Valor),
                             Tipo = poupancaModel.Tipo,
                             Data = poupancaModel.Data,
                         };
@@ -125,8 +129,7 @@ public partial class PoupancaViewModel //PoupancaComandos
                     }
                     catch (Exception ex)
                     {
-                        Mensagens.NomeDoMetodo = "Editar";
-                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                     }
                 }
                 else if (poupancaModel.Id == 0 && !string.IsNullOrEmpty(poupancaModel.Valor))
@@ -175,8 +178,7 @@ public partial class PoupancaViewModel //PoupancaComandos
                     }
                     catch (Exception ex)
                     {
-                        Mensagens.NomeDoMetodo = "Excluir";
-                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                         return;
                     }
                 }
@@ -202,10 +204,12 @@ public partial class PoupancaViewModel //PoupancaComandos
         {
             _comandoAtualizarPoupanca ??= new RelayCommand(param =>
             {
-                PoupancaModel.NomeCategoria = CategoriaModel.ListaDeCategorias[0].NomeCategoria;
-                PoupancaModel.NomeSubcategoria = SubcategoriaModel.ListaDeSubcategorias[0].NomeSubcategoria;
+                if (CategoriaModel.ListaDeCategorias.Count > 0)
+                    PoupancaModel.NomeCategoria = CategoriaModel.ListaDeCategorias[0].NomeCategoria;
+                if (SubcategoriaModel.ListaDeSubcategorias.Count > 0)
+                    PoupancaModel.NomeSubcategoria = SubcategoriaModel.ListaDeSubcategorias[0].NomeSubcategoria;
                 PoupancaModel.Data = DateTime.Now;
-                AnoModel.AnoDoCadastro = DateTime.Now.Year.ToString();
+                FiltrarAnoModel.PesquisarAno = DateTime.Now.Year;
                 LimparDados();
             });
             return _comandoAtualizarPoupanca;
@@ -224,10 +228,10 @@ public partial class PoupancaViewModel //PoupancaComandos
                     PoupancaModel.Id = poupanca.Id;
                     PoupancaModel.NomeCategoria = poupanca.NomeCategoria;
                     PoupancaModel.NomeSubcategoria = poupanca.NomeSubcategoria;
-                    PoupancaModel.Valor = poupanca.Valor.ToString();
+                    PoupancaModel.Valor = Moeda.Formatar(poupanca.Valor);
                     PoupancaModel.Data = poupanca.Data;
                     PoupancaModel.Tipo = poupanca.Tipo;
-                    AnoModel.AnoDoCadastro = poupanca.Data.Year.ToString();
+                    FiltrarAnoModel.PesquisarAno = poupanca.Data.Year;
                 }
             });
             return _comandoDuploClickPoupanca;
@@ -247,9 +251,9 @@ public partial class PoupancaViewModel //PoupancaComandos
                     // Obtém o TextBox do sender
                     if (e.OriginalSource is TextBox txt)
                     {
-                        if (double.TryParse(txt.Text.ToString().Replace("R$", "").Trim(), out double valorDouble))
+                        if (Moeda.TryParse(txt.Text, out decimal valor))
                         {
-                            txt.Text = string.Format("{0:c}", valorDouble);
+                            txt.Text = Moeda.Formatar(valor);
                             // Atualiza o valor no ViewModel
                             PoupancaModel.Valor = txt.Text;
                         }

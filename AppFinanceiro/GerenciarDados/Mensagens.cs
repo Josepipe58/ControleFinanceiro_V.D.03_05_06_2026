@@ -1,11 +1,12 @@
-﻿using System.Windows;
+﻿using System.Diagnostics;
+using System.IO;
+using System.Runtime.CompilerServices;
+using System.Windows;
 
 namespace AppFinanceiro.GerenciarDados;
 
 public static class Mensagens
 {
-    public static string NomeDoMetodo { get; set; } = string.Empty;
-
     //Mensagens de CRUD com Sucesso
     public static void SucessoAoAdicionar(int id)
     {
@@ -50,10 +51,58 @@ public static class Mensagens
         MessageBox.Show("Atenção! Existe um ou mais de um campo, que está vazio.\n Corrija esse erro para continuar.",
             "Atenção!", MessageBoxButton.OK, MessageBoxImage.Information);
     }
-    //Erros do Try Catch(Exception)
-    public static string ErroDeExcecaoENomeDoMetodo(Exception ex, string _nomeDoMetodo)
+
+    public static void ValorInvalido()
     {
-        return MessageBox.Show($"Atenção! Ocorreu um erro no seguinte método: {_nomeDoMetodo}." +
-                $"\nDetalhes: {ex.Message}", "Mensagem de Erro!", MessageBoxButton.OK, MessageBoxImage.Error).ToString();
+        MessageBox.Show("Atenção! O valor informado não é válido.\nUse, por exemplo, 1.234,56.",
+            "Atenção!", MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+    //Erros do Try Catch(Exception)
+    public static void ErroDeExcecaoENomeDoMetodo(Exception ex, [CallerMemberName] string _nomeDoMetodo = "")
+    {
+        RegistrarErroNoArquivo(ex, _nomeDoMetodo);
+
+        MessageBox.Show($"Atenção! Ocorreu um erro inesperado no método: {_nomeDoMetodo}." +
+                "\nOs detalhes técnicos foram registrados no arquivo de log do aplicativo.",
+                "Mensagem de Erro!", MessageBoxButton.OK, MessageBoxImage.Error);
+    }
+
+    /// <summary>
+    /// Registra a exceção no log sem exibir mensagem para o usuário.
+    /// Use este método em camadas que não devem abrir janelas.
+    /// </summary>
+    public static void RegistrarErro(Exception ex, [CallerMemberName] string nomeDoMetodo = "")
+    {
+        RegistrarErroNoArquivo(ex, nomeDoMetodo);
+    }
+
+    /// <summary>
+    /// Grava os detalhes técnicos da exceção em um arquivo de log local,
+    /// evitando expor mensagens internas do sistema para o usuário final.
+    /// </summary>
+    private static void RegistrarErroNoArquivo(Exception ex, string nomeDoMetodo)
+    {
+        try
+        {
+            string pasta = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "AppFinanceiro",
+                "Logs");
+
+            Directory.CreateDirectory(pasta);
+
+            string registro =
+                $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {nomeDoMetodo}{Environment.NewLine}" +
+                $"{ex}{Environment.NewLine}" +
+                new string('-', 80) + Environment.NewLine;
+
+            File.AppendAllText(Path.Combine(pasta, "erros.log"), registro);
+        }
+        catch (Exception erroDeLog)
+        {
+            //Se o log falhar, pelo menos mantém os detalhes disponíveis no depurador.
+            Debug.WriteLine(erroDeLog);
+            Debug.WriteLine(ex);
+        }
     }
 }

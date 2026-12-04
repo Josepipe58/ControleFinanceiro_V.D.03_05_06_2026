@@ -11,7 +11,7 @@ public class Contexto : DbContext
 
     public Contexto(DbContextOptions<Contexto> options) : base(options) { }
 
-    public virtual DbSet<Ano> TAno { get; set; }
+    public virtual DbSet<FiltrarAno> TFiltrarAno { get; set; }
     public virtual DbSet<Aposentadoria> TAposentadoria { get; set; }
     public virtual DbSet<FiltrarCategoria> TFiltrarCategoria { get; set; }
     public virtual DbSet<Categoria> TCategoria { get; set; }
@@ -27,8 +27,15 @@ public class Contexto : DbContext
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        //BancoDeTestesFinanceiro
-        optionsBuilder.UseSqlServer($" Data Source = JOSEPIPE-PC\\FINANCEIRO; Initial Catalog = ControleFinanceiro;" +
-                "Integrated Security = True; TrustServerCertificate=True");
+        if (optionsBuilder.IsConfigured)
+            return;
+
+        //Permite sobrescrever a conexão (ambiente/CI) sem recompilar o aplicativo.
+        string stringDeConexao =
+            Environment.GetEnvironmentVariable("CONTROLE_FINANCEIRO_CONNECTIONSTRING")
+            ?? "Data Source = JOSEPIPE-PC\\FINANCEIRO; Initial Catalog = ControleFinanceiro;" +
+               "Integrated Security = True; TrustServerCertificate=True";
+
+        optionsBuilder.UseSqlServer(stringDeConexao);
     }
 }

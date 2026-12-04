@@ -21,9 +21,9 @@ public partial class ConsultarFinancaViewModel : ViewModelBase
 {
     public string _categoria, _subcategoria = string.Empty;
     public CategoriaFinancaRepositorio _categoriaFinancaRepositorio = new();
-    public AnoRepositorio _anoRepositorio = new();
+    public FiltrarAnoRepositorio _anoRepositorio = new();
 
-    public AnoModel AnoModel { get; set; } = new();
+    public FiltrarAnoModel FiltrarAnoModel { get; set; } = new();
     public CategoriaFinancaModel CategoriaFinancaModel { get; set; } = new();
     public SubcategoriaFinancaModel SubcategoriaFinancaModel { get; set; } = new();
     public ConsultarFinancaModel ConsultarFinancaModel { get; set; } = new();
@@ -55,8 +55,8 @@ public partial class ConsultarFinancaViewModel : ViewModelBase
         }
     }
 
-    private Ano _filtrarFinancaPorAno;
-    public Ano FiltrarFinancaPorAno
+    private FiltrarAno _filtrarFinancaPorAno;
+    public FiltrarAno FiltrarFinancaPorAno
     {
         get => _filtrarFinancaPorAno;
         set
@@ -123,16 +123,24 @@ public partial class ConsultarFinancaViewModel : ViewModelBase
     //Método do evento: "SelectionChanged" entre o ComboBox de Categorias e o ComboBox de SubCategorias.
     private void ObterListaDeSubcategorias()
     {
-        if (CategoriaFinancaSelecionada != null)
+        try
         {
-            SubcategoriaFinancaModel.ListaDeSubcategoriasFinanca = [.. SubcategoriaFinancaRepositorio
-                .ObterSubcategoriasFinancaPorId(CategoriaFinancaSelecionada.Id) ?? []];
-            SubcategoriaFinancaModel.IndiceSelecionadoSubcategoria = -1;
-            ConsultasDeFinancas();
+            if (CategoriaFinancaSelecionada != null)
+            {
+                SubcategoriaFinancaModel.ListaDeSubcategoriasFinanca = [.. SubcategoriaFinancaRepositorio
+                    .ObterSubcategoriasFinancaPorId(CategoriaFinancaSelecionada.Id)];
+
+                //A troca da lista de subcategorias limpa a seleção anterior automaticamente.
+                ConsultasDeFinancas();
+            }
+            else
+            {
+                SubcategoriaFinancaModel.ListaDeSubcategoriasFinanca = [];
+            }
         }
-        else
+        catch (Exception ex)
         {
-            SubcategoriaFinancaModel.ListaDeSubcategoriasFinanca = [];
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
         }
     }
 
@@ -142,20 +150,19 @@ public partial class ConsultarFinancaViewModel : ViewModelBase
         {
             //Carregar ComboBox de Anos.
             var listaDeAnos = _anoRepositorio.ObterListaDeTodos().ToList();
-            AnoModel.ListaDeAnos = listaDeAnos != null ? new ObservableCollection<Ano>(listaDeAnos) : [];
-            ConsultarFinancaModel.IndiceSelecionadoAno = -1;
+            FiltrarAnoModel.ListaDeAnos = listaDeAnos != null ? new ObservableCollection<FiltrarAno>(listaDeAnos) : [];
+            FiltrarFinancaPorAno = null;
 
             //Carregar ComboBox Mês.
-            ConsultarFinancaModel.ListaDeMeses = [.. ListaMesesStrings.ObterListaDeMeses() ?? []];
-            ConsultarFinancaModel.IndiceSelecionadoMes = -1;
+            ConsultarFinancaModel.ListaDeMeses = [.. ListaMesesStrings.ObterListaDeMeses()];
+            MesSelecionado = null;
 
             //Carregar ComboBox de Categorias de Finança.
-            CategoriaFinancaModel.ListaDeCategoriasFinanca = [.. _categoriaFinancaRepositorio.ObterListaDeTodos() ?? []];
+            CategoriaFinancaModel.ListaDeCategoriasFinanca = [.. _categoriaFinancaRepositorio.ObterListaDeTodos()];
         }
         catch (Exception ex)
         {
-            Mensagens.NomeDoMetodo = "ObterListas";
-            Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
             return;
         }
     }
@@ -171,35 +178,31 @@ public partial class ConsultarFinancaViewModel : ViewModelBase
                 StringComparison.CurrentCultureIgnoreCase)) + 1;
 
             if (string.IsNullOrWhiteSpace(ConsultarFinancaModel.NomeCategoria) && string.IsNullOrWhiteSpace(ConsultarFinancaModel.NomeSubcategoria)
-                && string.IsNullOrWhiteSpace(ConsultarFinancaModel.Mes) && string.IsNullOrWhiteSpace(AnoModel.AnoDoCadastro))
+                && string.IsNullOrWhiteSpace(ConsultarFinancaModel.Mes) && FiltrarAnoModel.PesquisarAno == 0)
             {
-                listaDeFinancas = [.. ConsultarFinancaRepositorio.ObterListaDeFinancas().Where(f => f.Data.Year == DateTime.Now.Year)
-                    ?? new ObservableCollection<Poupanca>()];
+                listaDeFinancas = [.. ConsultarFinancaRepositorio.ObterListaDeFinancas().Where(f => f.Data.Year == DateTime.Now.Year)];
                 _listaDeFinancas.Clear();
                 foreach (var item in listaDeFinancas)
                     _listaDeFinancas.Add(item);
 
-                listaDeFinancasValores = [.. ConsultarFinancaRepositorio.ConsultarSaldoTotalDaPoupancaReceitasEInvestimentos(DateTime.Now.Year)
-                    ?? new ObservableCollection<Meses>()];
+                listaDeFinancasValores = [.. ConsultarFinancaRepositorio.ConsultarSaldoTotalDaPoupancaReceitasEInvestimentos(DateTime.Now.Year)];
                 _listaDeFinancasValores.Clear();
                 foreach (var item in listaDeFinancasValores)
                     _listaDeFinancasValores.Add(item);
 
                 ConsultarFinancaModel.LblTitulo = $"Consulta geral de Financas, a partir do ano de {DateTime.Now.Year}.";
 
-                ConsultarFinancaModel.ListaDeMeses = [.. ListaMesesStrings.ObterListaDeMeses() ?? []];
+                ConsultarFinancaModel.ListaDeMeses = [.. ListaMesesStrings.ObterListaDeMeses()];
             }
             else if (!string.IsNullOrWhiteSpace(ConsultarFinancaModel.NomeCategoria) && string.IsNullOrWhiteSpace(ConsultarFinancaModel.NomeSubcategoria)
-                && string.IsNullOrWhiteSpace(ConsultarFinancaModel.Mes) && string.IsNullOrWhiteSpace(AnoModel.AnoDoCadastro))
+                && string.IsNullOrWhiteSpace(ConsultarFinancaModel.Mes) && FiltrarAnoModel.PesquisarAno == 0)
             {
-                listaDeFinancas = [.. ConsultarFinancaRepositorio.ObterListaDeFinancas().Where(f => f.NomeCategoria == ConsultarFinancaModel.NomeCategoria)
-                    ?? new ObservableCollection<Poupanca>()];
+                listaDeFinancas = [.. ConsultarFinancaRepositorio.ObterListaDeFinancas().Where(f => f.NomeCategoria == ConsultarFinancaModel.NomeCategoria)];
                 _listaDeFinancas.Clear();
                 foreach (var item in listaDeFinancas)
                     _listaDeFinancas.Add(item);
 
-                listaDeFinancasValores = [.. ConsultarFinancaRepositorio.ConsultarPorCategoria(ConsultarFinancaModel.NomeCategoria)
-                    ?? new ObservableCollection<Meses>()];
+                listaDeFinancasValores = [.. ConsultarFinancaRepositorio.ConsultarPorCategoria(ConsultarFinancaModel.NomeCategoria)];
                 _listaDeFinancasValores.Clear();
                 foreach (var item in listaDeFinancasValores)
                     _listaDeFinancasValores.Add(item);
@@ -208,16 +211,16 @@ public partial class ConsultarFinancaViewModel : ViewModelBase
                 ConsultarFinancaModel.LblTitulo = $"Tipo de Consulta: {_categoria}, consulta de todos os anos cadastrados, a partir do ano de 2025.";
             }
             else if (!string.IsNullOrWhiteSpace(ConsultarFinancaModel.NomeCategoria) && !string.IsNullOrWhiteSpace(ConsultarFinancaModel.NomeSubcategoria)
-                && string.IsNullOrWhiteSpace(ConsultarFinancaModel.Mes) && string.IsNullOrWhiteSpace(AnoModel.AnoDoCadastro))
+                && string.IsNullOrWhiteSpace(ConsultarFinancaModel.Mes) && FiltrarAnoModel.PesquisarAno == 0)
             {
                 listaDeFinancas = [.. ConsultarFinancaRepositorio.ObterListaDeFinancas().Where(f => f.NomeCategoria == ConsultarFinancaModel.NomeCategoria
-                && f.NomeSubcategoria == ConsultarFinancaModel.NomeSubcategoria) ?? new ObservableCollection<Poupanca>()];
+                && f.NomeSubcategoria == ConsultarFinancaModel.NomeSubcategoria)];
                 _listaDeFinancas.Clear();
                 foreach (var item in listaDeFinancas)
                     _listaDeFinancas.Add(item);
 
                 listaDeFinancasValores = [.. ConsultarFinancaRepositorio.ConsultarPorCategoriaESubcategoria(ConsultarFinancaModel.NomeCategoria,
-                ConsultarFinancaModel.NomeSubcategoria) ?? new ObservableCollection<Meses>()];
+                ConsultarFinancaModel.NomeSubcategoria)];
                 _listaDeFinancasValores.Clear();
                 foreach (var item in listaDeFinancasValores)
                     _listaDeFinancasValores.Add(item);
@@ -227,17 +230,16 @@ public partial class ConsultarFinancaViewModel : ViewModelBase
                 ConsultarFinancaModel.LblTitulo = $"Tipo de Consulta: {_categoria} - {_subcategoria}, consulta de todos os anos cadastrados, a partir do ano de 2025.";
             }
             else if (!string.IsNullOrWhiteSpace(ConsultarFinancaModel.NomeCategoria) && !string.IsNullOrWhiteSpace(ConsultarFinancaModel.NomeSubcategoria)
-                && !string.IsNullOrWhiteSpace(ConsultarFinancaModel.Mes) && string.IsNullOrWhiteSpace(AnoModel.AnoDoCadastro))
+                && !string.IsNullOrWhiteSpace(ConsultarFinancaModel.Mes) && FiltrarAnoModel.PesquisarAno == 0)
             {
                 listaDeFinancas = [.. ConsultarFinancaRepositorio.ObterListaDeFinancas().Where(f => f.NomeCategoria == ConsultarFinancaModel.NomeCategoria
-                && f.NomeSubcategoria == ConsultarFinancaModel.NomeSubcategoria && f.Data.Month == ConsultarFinancaModel.IndiceMes)
-                    ?? new ObservableCollection<Poupanca>()];
+                && f.NomeSubcategoria == ConsultarFinancaModel.NomeSubcategoria && f.Data.Month == ConsultarFinancaModel.IndiceMes)];
                 _listaDeFinancas.Clear();
                 foreach (var item in listaDeFinancas)
                     _listaDeFinancas.Add(item);
 
                 listaDeFinancasValores = [.. ConsultarFinancaRepositorio.ConsultarPorCategoriaSubcategoriaEMes(ConsultarFinancaModel.NomeCategoria,
-                ConsultarFinancaModel.NomeSubcategoria, ConsultarFinancaModel.IndiceMes) ?? new ObservableCollection<Meses>()];
+                ConsultarFinancaModel.NomeSubcategoria, ConsultarFinancaModel.IndiceMes)];
                 _listaDeFinancasValores.Clear();
                 foreach (var item in listaDeFinancasValores)
                     _listaDeFinancasValores.Add(item);
@@ -247,17 +249,16 @@ public partial class ConsultarFinancaViewModel : ViewModelBase
                 ConsultarFinancaModel.LblTitulo = $"Tipo de Consulta: {_categoria} - {_subcategoria}, consulta de acordo com o mês selecionado, a partir do ano de 2025.";
             }
             else if (!string.IsNullOrWhiteSpace(ConsultarFinancaModel.NomeCategoria) && !string.IsNullOrWhiteSpace(ConsultarFinancaModel.NomeSubcategoria)
-                && string.IsNullOrWhiteSpace(ConsultarFinancaModel.Mes) && !string.IsNullOrWhiteSpace(AnoModel.AnoDoCadastro))
+                && string.IsNullOrWhiteSpace(ConsultarFinancaModel.Mes) && FiltrarAnoModel.PesquisarAno > 0)
             {
                 listaDeFinancas = [.. ConsultarFinancaRepositorio.ObterListaDeFinancas().Where(f => f.NomeCategoria == ConsultarFinancaModel.NomeCategoria
-                && f.NomeSubcategoria == ConsultarFinancaModel.NomeSubcategoria && f.Data.Year == Convert.ToInt32(AnoModel.AnoDoCadastro))
-                    ?? new ObservableCollection<Poupanca>()];
+                && f.NomeSubcategoria == ConsultarFinancaModel.NomeSubcategoria && f.Data.Year == Convert.ToInt32(FiltrarAnoModel.PesquisarAno))];
                 _listaDeFinancas.Clear();
                 foreach (var item in listaDeFinancas)
                     _listaDeFinancas.Add(item);
 
                 listaDeFinancasValores = [.. ConsultarFinancaRepositorio.ConsultarPorCategoriaSubcategoriaEAno(ConsultarFinancaModel.NomeCategoria,
-                    ConsultarFinancaModel.NomeSubcategoria, Convert.ToInt32(AnoModel.AnoDoCadastro)) ?? new ObservableCollection<Meses>()];
+                    ConsultarFinancaModel.NomeSubcategoria, Convert.ToInt32(FiltrarAnoModel.PesquisarAno))];
                 _listaDeFinancasValores.Clear();
                 foreach (var item in listaDeFinancasValores)
                     _listaDeFinancasValores.Add(item);
@@ -267,18 +268,17 @@ public partial class ConsultarFinancaViewModel : ViewModelBase
                 ConsultarFinancaModel.LblTitulo = $"Tipo de Consulta: {_categoria} - {_subcategoria}, consulta de acordo com o mês selecionado, a partir do ano de 2025.";
             }
             else if (!string.IsNullOrWhiteSpace(ConsultarFinancaModel.NomeCategoria) && !string.IsNullOrWhiteSpace(ConsultarFinancaModel.NomeSubcategoria) &&
-                !string.IsNullOrWhiteSpace(ConsultarFinancaModel.Mes.ToString()) && !string.IsNullOrWhiteSpace(AnoModel.AnoDoCadastro))
+                !string.IsNullOrWhiteSpace(ConsultarFinancaModel.Mes.ToString()) && FiltrarAnoModel.PesquisarAno > 0)
             {
                 listaDeFinancas = [.. ConsultarFinancaRepositorio.ObterListaDeFinancas().Where(f => f.NomeCategoria == ConsultarFinancaModel.NomeCategoria &&
                 f.NomeSubcategoria == ConsultarFinancaModel.NomeSubcategoria && f.Data.Month == ConsultarFinancaModel.IndiceMes
-                && f.Data.Year == Convert.ToInt32(AnoModel.AnoDoCadastro)) ?? new ObservableCollection<Poupanca>()];
+                && f.Data.Year == Convert.ToInt32(FiltrarAnoModel.PesquisarAno))];
                 _listaDeFinancas.Clear();
                 foreach (var item in listaDeFinancas)
                     _listaDeFinancas.Add(item);
 
                 listaDeFinancasValores = [.. ConsultarFinancaRepositorio.ConsultarPorCategoriaSubcategoriaMesEAno(ConsultarFinancaModel.NomeCategoria,
-                ConsultarFinancaModel.NomeSubcategoria, ConsultarFinancaModel.IndiceMes, Convert.ToInt32(AnoModel.AnoDoCadastro))
-                    ?? new ObservableCollection<Meses>()];
+                ConsultarFinancaModel.NomeSubcategoria, ConsultarFinancaModel.IndiceMes, Convert.ToInt32(FiltrarAnoModel.PesquisarAno))];
                 _listaDeFinancasValores.Clear();
                 foreach (var item in listaDeFinancasValores)
                     _listaDeFinancasValores.Add(item);
@@ -288,17 +288,16 @@ public partial class ConsultarFinancaViewModel : ViewModelBase
                 ConsultarFinancaModel.LblTitulo = $"Tipo de Consulta: {_categoria} - {_subcategoria}, consulta de acordo com o ano selecionado.";
             }
             else if (!string.IsNullOrWhiteSpace(ConsultarFinancaModel.NomeCategoria) && string.IsNullOrWhiteSpace(ConsultarFinancaModel.NomeSubcategoria)
-                && !string.IsNullOrWhiteSpace(ConsultarFinancaModel.Mes) && !string.IsNullOrWhiteSpace(AnoModel.AnoDoCadastro))
+                && !string.IsNullOrWhiteSpace(ConsultarFinancaModel.Mes) && FiltrarAnoModel.PesquisarAno > 0)
             {
                 listaDeFinancas = [.. ConsultarFinancaRepositorio.ObterListaDeFinancas().Where(f => f.NomeCategoria == ConsultarFinancaModel.NomeCategoria
-                && f.Data.Month == ConsultarFinancaModel.IndiceMes && f.Data.Year == Convert.ToInt32(AnoModel.AnoDoCadastro))
-                    ?? new ObservableCollection<Poupanca>()];
+                && f.Data.Month == ConsultarFinancaModel.IndiceMes && f.Data.Year == Convert.ToInt32(FiltrarAnoModel.PesquisarAno))];
                 _listaDeFinancas.Clear();
                 foreach (var item in listaDeFinancas)
                     _listaDeFinancas.Add(item);
 
                 listaDeFinancasValores = [.. ConsultarFinancaRepositorio.ConsultarPorCategoriaMesEAno(ConsultarFinancaModel.NomeCategoria,
-                    ConsultarFinancaModel.IndiceMes, Convert.ToInt32(AnoModel.AnoDoCadastro)) ?? new ObservableCollection<Meses>()];
+                    ConsultarFinancaModel.IndiceMes, Convert.ToInt32(FiltrarAnoModel.PesquisarAno))];
                 _listaDeFinancasValores.Clear();
                 foreach (var item in listaDeFinancasValores)
                     _listaDeFinancasValores.Add(item);
@@ -307,16 +306,16 @@ public partial class ConsultarFinancaViewModel : ViewModelBase
                 ConsultarFinancaModel.LblTitulo = $"Tipo de Consulta: {_categoria}, consulta de acordo com o mês e o ano selecionado.";
             }
             else if (!string.IsNullOrWhiteSpace(ConsultarFinancaModel.NomeCategoria) && string.IsNullOrWhiteSpace(ConsultarFinancaModel.NomeSubcategoria)
-                && !string.IsNullOrWhiteSpace(ConsultarFinancaModel.Mes) && string.IsNullOrWhiteSpace(AnoModel.AnoDoCadastro))
+                && !string.IsNullOrWhiteSpace(ConsultarFinancaModel.Mes) && FiltrarAnoModel.PesquisarAno == 0)
             {
                 listaDeFinancas = [.. ConsultarFinancaRepositorio.ObterListaDeFinancas().Where(f => f.NomeCategoria == ConsultarFinancaModel.NomeCategoria
-                && f.Data.Month == ConsultarFinancaModel.IndiceMes) ?? new ObservableCollection<Poupanca>()];
+                && f.Data.Month == ConsultarFinancaModel.IndiceMes)];
                 _listaDeFinancas.Clear();
                 foreach (var item in listaDeFinancas)
                     _listaDeFinancas.Add(item);
 
                 listaDeFinancasValores = [.. ConsultarFinancaRepositorio.ConsultarPorCategoriaEMes(ConsultarFinancaModel.NomeCategoria,
-                    ConsultarFinancaModel.IndiceMes) ?? new ObservableCollection<Meses>()];
+                    ConsultarFinancaModel.IndiceMes)];
                 _listaDeFinancasValores.Clear();
                 foreach (var item in listaDeFinancasValores)
                     _listaDeFinancasValores.Add(item);
@@ -325,16 +324,16 @@ public partial class ConsultarFinancaViewModel : ViewModelBase
                 ConsultarFinancaModel.LblTitulo = $"Tipo de Consulta: {_categoria}, consulta de acordo com o mês selecionado, a partir do ano de 2025.";
             }
             else if (!string.IsNullOrWhiteSpace(ConsultarFinancaModel.NomeCategoria) && string.IsNullOrWhiteSpace(ConsultarFinancaModel.NomeSubcategoria)
-                && string.IsNullOrWhiteSpace(ConsultarFinancaModel.Mes) && !string.IsNullOrWhiteSpace(AnoModel.AnoDoCadastro))
+                && string.IsNullOrWhiteSpace(ConsultarFinancaModel.Mes) && FiltrarAnoModel.PesquisarAno > 0)
             {
                 listaDeFinancas = [.. ConsultarFinancaRepositorio.ObterListaDeFinancas().Where(f => f.NomeCategoria == ConsultarFinancaModel.NomeCategoria
-                && f.Data.Year == Convert.ToInt32(AnoModel.AnoDoCadastro)) ?? new ObservableCollection<Poupanca>()];
+                && f.Data.Year == Convert.ToInt32(FiltrarAnoModel.PesquisarAno))];
                 _listaDeFinancas.Clear();
                 foreach (var item in listaDeFinancas)
                     _listaDeFinancas.Add(item);
 
                 listaDeFinancasValores = [.. ConsultarFinancaRepositorio.ConsultarPorCategoriaEAno(ConsultarFinancaModel.NomeCategoria,
-                Convert.ToInt32(AnoModel.AnoDoCadastro)) ?? new ObservableCollection<Meses>()];
+                Convert.ToInt32(FiltrarAnoModel.PesquisarAno))];
                 _listaDeFinancasValores.Clear();
                 foreach (var item in listaDeFinancasValores)
                     _listaDeFinancasValores.Add(item);
@@ -343,16 +342,16 @@ public partial class ConsultarFinancaViewModel : ViewModelBase
                 ConsultarFinancaModel.LblTitulo = $"Tipo de Consulta: {_categoria}, consulta de acordo com o ano selecionado.";
             }
             else if (string.IsNullOrWhiteSpace(ConsultarFinancaModel.NomeCategoria) && string.IsNullOrWhiteSpace(ConsultarFinancaModel.NomeSubcategoria)
-                && !string.IsNullOrWhiteSpace(ConsultarFinancaModel.Mes) && !string.IsNullOrWhiteSpace(AnoModel.AnoDoCadastro))
+                && !string.IsNullOrWhiteSpace(ConsultarFinancaModel.Mes) && FiltrarAnoModel.PesquisarAno > 0)
             {
                 listaDeFinancas = [.. ConsultarFinancaRepositorio.ObterListaDeFinancas().Where(f => f.Data.Month == ConsultarFinancaModel.IndiceMes
-                && f.Data.Year == Convert.ToInt32(AnoModel.AnoDoCadastro)) ?? new ObservableCollection<Poupanca>()];
+                && f.Data.Year == Convert.ToInt32(FiltrarAnoModel.PesquisarAno))];
                 _listaDeFinancas.Clear();
                 foreach (var item in listaDeFinancas)
                     _listaDeFinancas.Add(item);
 
                 listaDeFinancasValores = [.. ConsultarFinancaRepositorio.ConsultarPorMesEAno(ConsultarFinancaModel.IndiceMes,
-                    Convert.ToInt32(AnoModel.AnoDoCadastro)) ?? new ObservableCollection<Meses>()];
+                    Convert.ToInt32(FiltrarAnoModel.PesquisarAno))];
                 _listaDeFinancasValores.Clear();
                 foreach (var item in listaDeFinancasValores)
                     _listaDeFinancasValores.Add(item);
@@ -360,15 +359,14 @@ public partial class ConsultarFinancaViewModel : ViewModelBase
                 ConsultarFinancaModel.LblTitulo = "Consulta geral de Financas, de acordo com o mês e o ano selecionado.";
             }
             else if (string.IsNullOrWhiteSpace(ConsultarFinancaModel.NomeCategoria) && string.IsNullOrWhiteSpace(ConsultarFinancaModel.NomeSubcategoria)
-                && !string.IsNullOrWhiteSpace(ConsultarFinancaModel.Mes) && string.IsNullOrWhiteSpace(AnoModel.AnoDoCadastro))
+                && !string.IsNullOrWhiteSpace(ConsultarFinancaModel.Mes) && FiltrarAnoModel.PesquisarAno == 0)
             {
-                listaDeFinancas = [.. ConsultarFinancaRepositorio.ObterListaDeFinancas() .Where(f => f.Data.Month == ConsultarFinancaModel.IndiceMes)
-                    ?? new ObservableCollection<Poupanca>()];
+                listaDeFinancas = [.. ConsultarFinancaRepositorio.ObterListaDeFinancas() .Where(f => f.Data.Month == ConsultarFinancaModel.IndiceMes)];
                 _listaDeFinancas.Clear();
                 foreach (var item in listaDeFinancas)
                     _listaDeFinancas.Add(item);
 
-                listaDeFinancasValores = [.. ConsultarFinancaRepositorio.ConsultarPorMes(ConsultarFinancaModel.IndiceMes) ?? new ObservableCollection<Meses>()];
+                listaDeFinancasValores = [.. ConsultarFinancaRepositorio.ConsultarPorMes(ConsultarFinancaModel.IndiceMes)];
                 _listaDeFinancasValores.Clear();
                 foreach (var item in listaDeFinancasValores)
                     _listaDeFinancasValores.Add(item);
@@ -376,21 +374,19 @@ public partial class ConsultarFinancaViewModel : ViewModelBase
                 ConsultarFinancaModel.LblTitulo = "Consulta geral de Financas, de acordo com o mês selecionado, a partir do ano de 2025.";
             }
             else if (string.IsNullOrWhiteSpace(ConsultarFinancaModel.NomeCategoria) && string.IsNullOrWhiteSpace(ConsultarFinancaModel.NomeSubcategoria)
-                && string.IsNullOrWhiteSpace(ConsultarFinancaModel.Mes) && !string.IsNullOrWhiteSpace(AnoModel.AnoDoCadastro))
+                && string.IsNullOrWhiteSpace(ConsultarFinancaModel.Mes) && FiltrarAnoModel.PesquisarAno > 0)
             {
-                listaDeFinancas = [.. ConsultarFinancaRepositorio.ObterListaDeFinancas() .Where(f => f.Data.Year == Convert.ToInt32(AnoModel.AnoDoCadastro))
-                    ?? new ObservableCollection<Poupanca>()];
+                listaDeFinancas = [.. ConsultarFinancaRepositorio.ObterListaDeFinancas() .Where(f => f.Data.Year == Convert.ToInt32(FiltrarAnoModel.PesquisarAno))];
                 _listaDeFinancas.Clear();
                 foreach (var item in listaDeFinancas)
                     _listaDeFinancas.Add(item);
 
-                listaDeFinancasValores = [.. ConsultarFinancaRepositorio.ConsultarSaldoTotalDaPoupancaReceitasEInvestimentos(Convert.ToInt32(AnoModel.AnoDoCadastro))
-                    ?? new ObservableCollection<Meses>()];
+                listaDeFinancasValores = [.. ConsultarFinancaRepositorio.ConsultarSaldoTotalDaPoupancaReceitasEInvestimentos(Convert.ToInt32(FiltrarAnoModel.PesquisarAno))];
                 _listaDeFinancasValores.Clear();
                 foreach (var item in listaDeFinancasValores)
                     _listaDeFinancasValores.Add(item);
 
-                ConsultarFinancaModel.LblTitulo = $"Consulta geral de Financas, de acordo com o ano de {Convert.ToInt32(AnoModel.AnoDoCadastro)}.";
+                ConsultarFinancaModel.LblTitulo = $"Consulta geral de Financas, de acordo com o ano de {FiltrarAnoModel.PesquisarAno}.";
             }
             else
             {
@@ -400,9 +396,15 @@ public partial class ConsultarFinancaViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            Mensagens.NomeDoMetodo = "ConsultasDeFinancas";
-            Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
             return;
         }
+    }
+
+    public override void Dispose()
+    {
+        _listaDeFinancas.Clear();
+        _listaDeFinancasValores.Clear();
+        base.Dispose();
     }
 }

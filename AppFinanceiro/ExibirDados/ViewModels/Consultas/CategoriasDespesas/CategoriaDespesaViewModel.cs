@@ -1,4 +1,5 @@
 ﻿using AppFinanceiro.ExibirDados.Models.Categorias;
+using AppFinanceiro.GerenciarDados;
 using AppFinanceiro.GerenciarDados.Repositorios.Categorias;
 
 namespace AppFinanceiro.ExibirDados.ViewModels.Consultas.CategoriasDespesas;
@@ -11,15 +12,29 @@ public partial class CategoriaDespesaViewModel
 
     public CategoriaDespesaViewModel()
     {
-        //Carregar DataGrid de Categorias de Despesa.
-        CategoriaDespesaModel.ListaDeCategoriasDespesa = [];
-        CategoriaDespesaModel.ListaDeCategoriasDespesa = _categoriaDespesaRepositorio.ObterListaDeTodos();
+        try
+        {
+            //Carregar DataGrid de Categorias de Despesa.
+            CategoriaDespesaModel.ListaDeCategoriasDespesa = [];
+            CategoriaDespesaModel.ListaDeCategoriasDespesa = _categoriaDespesaRepositorio.ObterListaDeTodos();
+        }
+        catch (Exception ex)
+        {
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
+        }
     }
 
     public void LimparDados()
     {
-        CategoriaDespesaModel.Id = 0;
-        CategoriaDespesaModel.NomeCategoria = null;
-        CategoriaDespesaModel.ListaDeCategoriasDespesa = _categoriaDespesaRepositorio.ObterListaDeTodos();
+        try
+        {
+            CategoriaDespesaModel.Id = 0;
+            CategoriaDespesaModel.NomeCategoria = null;
+            CategoriaDespesaModel.ListaDeCategoriasDespesa = _categoriaDespesaRepositorio.ObterListaDeTodos();
+        }
+        catch (Exception ex)
+        {
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
+        }
     }
 }

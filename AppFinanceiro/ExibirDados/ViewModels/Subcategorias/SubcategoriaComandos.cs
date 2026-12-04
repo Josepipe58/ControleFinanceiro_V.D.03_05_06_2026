@@ -38,8 +38,7 @@ public partial class SubcategoriaViewModel// SubcategoriaComandos
                     }
                     catch (Exception ex)
                     {
-                        Mensagens.NomeDoMetodo = "Adicionar";
-                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                     }
                 }
                 else if (subcategoriaModel.Id > 0 && !string.IsNullOrWhiteSpace(subcategoriaModel.NomeSubcategoria))
@@ -84,8 +83,7 @@ public partial class SubcategoriaViewModel// SubcategoriaComandos
                     }
                     catch (Exception ex)
                     {
-                        Mensagens.NomeDoMetodo = "Editar";
-                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                     }
                 }
                 else if (subcategoriaModel.Id == 0 && !string.IsNullOrWhiteSpace(subcategoriaModel.NomeSubcategoria))
@@ -132,10 +130,9 @@ public partial class SubcategoriaViewModel// SubcategoriaComandos
                         Mensagens.SucessoAoExcluir(subcategoria.Id);
                         LimparDados();
                     }
-                    catch (Exception erro)
+                    catch (Exception ex)
                     {
-                        Mensagens.NomeDoMetodo = "Excluir";
-                        Mensagens.ErroDeExcecaoENomeDoMetodo(erro, Mensagens.NomeDoMetodo);
+                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                         return;
                     }
                 }
@@ -162,8 +159,10 @@ public partial class SubcategoriaViewModel// SubcategoriaComandos
             _comandoAtualizarSubcategoria ??= new RelayCommand(param =>
             {
                 TextoPesquisa = string.Empty;
-                SubcategoriaModel.NomeDoFiltro = CategoriaModel.ListaDeFiltrarCategorias[0].NomeDoFiltro;
-                SubcategoriaModel.NomeCategoria = CategoriaModel.ListaDeCategorias[0].NomeCategoria;
+                if (CategoriaModel.ListaDeFiltrarCategorias.Count > 0)
+                    SubcategoriaModel.NomeFiltro = CategoriaModel.ListaDeFiltrarCategorias[0].NomeFiltro;
+                if (CategoriaModel.ListaDeCategorias.Count > 0)
+                    SubcategoriaModel.NomeCategoria = CategoriaModel.ListaDeCategorias[0].NomeCategoria;
                 LimparDados();
             });
             return _comandoAtualizarSubcategoria;
@@ -183,7 +182,7 @@ public partial class SubcategoriaViewModel// SubcategoriaComandos
                     SubcategoriaModel.NomeSubcategoria = subcategoria.NomeSubcategoria;
                     SubcategoriaModel.CategoriaId = subcategoria.CategoriaId;
                     SubcategoriaModel.NomeCategoria = subcategoria.NomeCategoria;
-                    SubcategoriaModel.NomeDoFiltro = subcategoria.NomeDoFiltro;
+                    SubcategoriaModel.NomeFiltro = subcategoria.NomeFiltro;
                 }
             });
             return _comandoDuploClickSubcategoria;

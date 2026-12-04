@@ -2,13 +2,11 @@
 
 namespace AppFinanceiro.ExibirDados.Comandos;
 
-public class RelayCommand : ViewModelBase, ICommand
+public class RelayCommand : ICommand
 {
     private readonly Action<object> _execute;
 
     private readonly Func<object, bool> _canExecute;
-
-    public RelayCommand() { }
 
     public RelayCommand(Action<object> _execute)
     {
@@ -30,7 +28,7 @@ public class RelayCommand : ViewModelBase, ICommand
 
     public bool CanExecute(object parameter)
     {
-        return _canExecute == null || CanExecute(parameter);
+        return _canExecute == null || _canExecute(parameter);
     }
 
     public void Execute(object parameter)

@@ -8,5 +8,5 @@ public class FiltrarCategoria
     public int Id { get; set; }
 
     [Required, StringLength(50)]
-    public string NomeDoFiltro { get; set; }
+    public string NomeFiltro { get; set; }
 }

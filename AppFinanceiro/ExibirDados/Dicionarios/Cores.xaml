@@ -22,6 +22,8 @@
     <SolidColorBrush x:Key="Cor12" Color="#FF2330B0"/>
     <SolidColorBrush x:Key="Cor13" Color="#462AD8"/>
 
+    <SolidColorBrush x:Key="CopiandoRGB" Color="#FF0C7F71"/>
+
     <!--| Cor da Fonte(Foreground) |-->
     <SolidColorBrush x:Key="CorDaFonte_01" Color="White"/>
     <SolidColorBrush x:Key="CorDaFonte_02" Color="Black"/>

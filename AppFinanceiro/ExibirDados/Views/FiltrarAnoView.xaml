@@ -1,15 +1,15 @@
-﻿<UserControl x:Class="AppFinanceiro.ExibirDados.Views.AnoView"
+﻿<UserControl x:Class="AppFinanceiro.ExibirDados.Views.FiltrarAnoView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:local="clr-namespace:AppFinanceiro.ExibirDados.ViewModels.Anos"
+             xmlns:local="clr-namespace:AppFinanceiro.ExibirDados.ViewModels.FiltrarAnos"
              xmlns:b="http://schemas.microsoft.com/xaml/behaviors" mc:Ignorable="d" 
              Background="{DynamicResource CorDeFundo_03}" Margin="-5 0 -5 0"
              xml:lang="pt-BR" d:DesignHeight="800" d:DesignWidth="1200">
 
     <UserControl.DataContext>
-        <local:AnoViewModel/>
+        <local:FiltrarAnoViewModel/> 
     </UserControl.DataContext>
     
     <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
@@ -25,17 +25,17 @@
 
                 <Label Content="Código" Style="{DynamicResource LabelTransparente}" Margin="40,125,0,0"/>
 
-                <Label Content="Ano do Cadastro" Style="{DynamicResource LabelTransparente}" Margin="215,125,0,0" />
+                <Label Content="Pesquisar Ano" Style="{DynamicResource LabelTransparente}" Margin="215,125,0,0" />
 
                 <!--| Rótulo de Separação |-->
                 <Label Style="{DynamicResource LabelGradiente}"/>
                 
                 <!--| TextBoxes |-->
                 <TextBox x:Name="TxtId" Width="80" Style="{DynamicResource TxtBrancoEBordaAzul}" Margin="115,120,0,0"
-                         Text="{Binding AnoModel.Id, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding FiltrarAnoModel.Id, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
 
                 <TextBox x:Name="TxtCategoria" Width="290" Style="{DynamicResource TxtBrancoEBordaAzul}" Margin="370,120,0,0"
-                         Text="{Binding AnoModel.AnoDoCadastro, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding FiltrarAnoModel.PesquisarAno, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
 
                 <!--| Botões |-->
                 <Button Content="Adicionar" Command="{Binding ComandoAdicionarAno}" Style="{StaticResource BtnRoxoArredondado}" 
@@ -54,11 +54,11 @@
             <Grid Grid.Row="1">                
                 <!--| DataGrid |-->
                 <DataGrid x:Name="DtgDados" Style="{StaticResource DtgDadosAzulEscuro}" Margin="0 10 0 0" IsReadOnly="True"
-                          ItemsSource="{Binding AnoModel.ListaDeAnos, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                          ItemsSource="{Binding FiltrarAnoModel.ListaDeAnos, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Código" Binding="{Binding Id, StringFormat=\{0:D4\}}" Width="100"
                                             ElementStyle="{StaticResource CentralizarNumeros}"/>
-                        <DataGridTextColumn Header="Ano do Cadastro" Binding="{Binding AnoDoCadastro}" Width="170"
+                        <DataGridTextColumn Header="Pesquisar Ano" Binding="{Binding PesquisarAno}" Width="170"
                                             ElementStyle="{StaticResource CentralizarNumeros}"/>
                     </DataGrid.Columns>
                     <b:Interaction.Triggers>

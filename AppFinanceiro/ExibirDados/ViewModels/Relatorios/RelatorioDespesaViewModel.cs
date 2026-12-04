@@ -13,7 +13,7 @@ namespace AppFinanceiro.ExibirDados.ViewModels.Relatorios;
 
 public class RelatorioDespesaViewModel : ViewModelBase
 {
-    public AnoModel AnoModel { get; set; } = new();
+    public FiltrarAnoModel FiltrarAnoModel { get; set; } = new();
     
     private readonly ObservableCollection<Meses> _listaDeDespesasGerais = [];
     public ReadOnlyObservableCollection<Meses> ListaDeDespesasGerais { get; }
@@ -27,8 +27,8 @@ public class RelatorioDespesaViewModel : ViewModelBase
     private readonly ObservableCollection<Meses> _listaDeDespesasDeCaridade = [];
     public ReadOnlyObservableCollection<Meses> ListaDeDespesasDeCaridade { get; }
 
-    private Ano _filtrarDespesaPorAno;
-    public Ano FiltrarDespesaPorAno
+    private FiltrarAno _filtrarDespesaPorAno;
+    public FiltrarAno FiltrarDespesaPorAno
     {
         get => _filtrarDespesaPorAno;
         set
@@ -61,9 +61,24 @@ public class RelatorioDespesaViewModel : ViewModelBase
         //Carregar DataGrid das Despesas de Caridade.
         ListaDeDespesasDeCaridade = new ReadOnlyObservableCollection<Meses>(_listaDeDespesasDeCaridade);
 
-        //Carregar ComboBox de Anos.
-        var listaDeAnos = AnoRepositorio.ObterListaDeAnos().ToList();
-        AnoModel.ListaDeAnos = listaDeAnos != null ? new ObservableCollection<Ano>(listaDeAnos) : [];
+        try
+        {
+            //Carregar ComboBox de Anos.
+            var listaDeAnos = FiltrarAnoRepositorio.ObterListaDeAnos().ToList();
+            FiltrarAnoModel.ListaDeAnos = listaDeAnos != null ? new ObservableCollection<FiltrarAno>(listaDeAnos) : [];
+
+            //Seleciona o primeiro ano disponível para carregar o relatório na abertura da tela.
+            var anoPadrao = FiltrarAnoModel.ListaDeAnos.FirstOrDefault();
+            if (anoPadrao != null)
+            {
+                FiltrarAnoModel.PesquisarAno = anoPadrao.PesquisarAno;
+                FiltrarDespesaPorAno = anoPadrao;
+            }
+        }
+        catch (Exception ex)
+        {
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
+        }
     }
     
     public void RelatoriosDeDespesas()
@@ -71,12 +86,12 @@ public class RelatorioDespesaViewModel : ViewModelBase
         try
         {
             int anoSelecionado = 0;
-            if (!string.IsNullOrEmpty(AnoModel.AnoDoCadastro)) 
-                anoSelecionado = Convert.ToInt32(AnoModel.AnoDoCadastro);
+            if (FiltrarAnoModel.PesquisarAno > 0) 
+                anoSelecionado = Convert.ToInt32(FiltrarAnoModel.PesquisarAno);
 
             //Despesas Gerais.
-            // Recebe resultado do repositório e atualiza a coleção existente
-            var listaDespesasGerais = RelatorioDespesaRepositorio.RelatorioDeDespesasGerais(anoSelecionado) ?? [];
+            // Recebe resultado do repositório e atualiza a coleção existente            
+            var listaDespesasGerais = RelatorioDespesaRepositorio.RelatorioDeDespesasGerais(anoSelecionado);
 
             //Use o Clear/Add para atualizar itens em vez de trocar a instância (mantém bindings estáveis)
             _listaDeDespesasGerais.Clear();
@@ -84,21 +99,21 @@ public class RelatorioDespesaViewModel : ViewModelBase
                 _listaDeDespesasGerais.Add(item);
 
             //Despesas Normais.
-            var listaDespesasNormais = RelatorioDespesaRepositorio.RelatorioDeDespesasNormais(anoSelecionado) ?? [];
+            var listaDespesasNormais = RelatorioDespesaRepositorio.RelatorioDeDespesasNormais(anoSelecionado);
 
             _listaDeDespesasNormais.Clear();
             foreach (var item in listaDespesasNormais)
                 _listaDeDespesasNormais.Add(item);
 
             //Despesas Extra.
-            var listaDeDespesasExtras = RelatorioDespesaRepositorio.RelatorioDeDespesasExtras(anoSelecionado) ?? [];
+            var listaDeDespesasExtras = RelatorioDespesaRepositorio.RelatorioDeDespesasExtras(anoSelecionado);
 
             _listaDeDespesasExtras.Clear();
             foreach (var item in listaDeDespesasExtras)
                 _listaDeDespesasExtras.Add(item);
 
             //Despesas de Caridade.
-            var listaDeDespesasDeCaridade = RelatorioDespesaRepositorio.RelatorioDeDespesasDeCaridade(anoSelecionado) ?? [];
+            var listaDeDespesasDeCaridade = RelatorioDespesaRepositorio.RelatorioDeDespesasDeCaridade(anoSelecionado);
 
             _listaDeDespesasDeCaridade.Clear();
             foreach (var item in listaDeDespesasDeCaridade)
@@ -106,8 +121,7 @@ public class RelatorioDespesaViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            Mensagens.NomeDoMetodo = "RelatoriosDeDespesas";
-            Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
             return;
         }
     }
@@ -121,17 +135,25 @@ public class RelatorioDespesaViewModel : ViewModelBase
             {
                 try
                 {
-                    AnoModel.AnoDoCadastro = DateTime.Now.Year.ToString();
+                    FiltrarAnoModel.PesquisarAno = DateTime.Now.Year;
                     RelatoriosDeDespesas();
                 }
                 catch (Exception ex)
                 {
-                    Mensagens.NomeDoMetodo = "Atualizar";
-                    Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                    Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                     return;
                 }
             });
             return _comandoAtualizarRelatorios;
         }
+    }
+
+    public override void Dispose()
+    {
+        _listaDeDespesasGerais.Clear();
+        _listaDeDespesasNormais.Clear();
+        _listaDeDespesasExtras.Clear();
+        _listaDeDespesasDeCaridade.Clear();
+        base.Dispose();
     }
 }

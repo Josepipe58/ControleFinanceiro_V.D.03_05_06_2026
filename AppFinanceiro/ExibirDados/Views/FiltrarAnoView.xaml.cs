@@ -2,9 +2,9 @@
 
 namespace AppFinanceiro.ExibirDados.Views;
 
-public partial class AnoView : UserControl
+public partial class FiltrarAnoView : UserControl
 {
-    public AnoView()
+    public FiltrarAnoView()
     {
         InitializeComponent();
     }

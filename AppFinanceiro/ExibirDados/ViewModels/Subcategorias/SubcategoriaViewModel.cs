@@ -55,46 +55,65 @@ public partial class SubcategoriaViewModel : ViewModelBase
         TextoPesquisa = string.Empty;
         SubcategoriaModel.ListaDeSubcategorias = [];
         ObterListas();
+
+        //Seleciona o primeiro filtro disponível para carregar as categorias.
+        FiltrarCategoriaSelecionada = CategoriaModel.ListaDeFiltrarCategorias.FirstOrDefault();
     }
 
     // Método do evento: atualiza categorias e aplica filtro
     private void ObterListaDeCategorias()
     {
-        if (FiltrarCategoriaSelecionada != null)
+        try
         {
-            CategoriaModel.ListaDeCategorias = [.. CategoriaRepositorio.ObterCategoriasPorId(FiltrarCategoriaSelecionada.Id)];
-            CategoriaModel.IndiceSelecionadoCategoria = 0;
+            if (FiltrarCategoriaSelecionada != null)
+            {
+                CategoriaModel.ListaDeCategorias = [.. CategoriaRepositorio.ObterCategoriasPorId(FiltrarCategoriaSelecionada.Id)];
 
-            // Atualiza a listagem de subcategorias considerando o filtro e o texto da pesquisa.
-            PesquisarEFiltrarSubcategorias();
+                //Seleciona a primeira categoria da nova lista, já que o índice fixo deixaria a seleção inválida.
+                SubcategoriaModel.CategoriaId = CategoriaModel.ListaDeCategorias.FirstOrDefault()?.Id ?? 0;
+
+                // Atualiza a listagem de subcategorias considerando o filtro e o texto da pesquisa.
+                PesquisarEFiltrarSubcategorias();
+            }
+            else
+            {
+                CategoriaModel.ListaDeCategorias = [];
+                PesquisarEFiltrarSubcategorias();
+            }
         }
-        else
+        catch (Exception ex)
         {
-            CategoriaModel.ListaDeCategorias = [];
-            PesquisarEFiltrarSubcategorias();
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
         }
     }
 
     // Centraliza a lógica de filtragem das Subcategorias (por Filtro selecionado e texto de busca)
     private void PesquisarEFiltrarSubcategorias()
     {
-        var listaDeSubcategorias = SubcategoriaRepositorio.ObterSubcategorias() ?? Enumerable.Empty<Subcategoria>();
-
-        // Aplica filtro por FiltrarCategoriaSelecionada (se existir)
-        if (FiltrarCategoriaSelecionada != null)
+        try
         {
-            listaDeSubcategorias = listaDeSubcategorias.Where(x => string.Equals(x.NomeDoFiltro, FiltrarCategoriaSelecionada.NomeDoFiltro,
-                StringComparison.OrdinalIgnoreCase));
-        }
+            IEnumerable<Subcategoria> listaDeSubcategorias = SubcategoriaRepositorio.ObterSubcategorias();
 
-        // Aplica filtro por texto de pesquisa (se informado)
-        if (!string.IsNullOrWhiteSpace(TextoPesquisa))
-        {
-            var busca = TextoPesquisa.Trim();
-            listaDeSubcategorias = listaDeSubcategorias.Where(sc => !string.IsNullOrEmpty(sc.NomeSubcategoria) &&
-                                      sc.NomeSubcategoria.Contains(busca, StringComparison.OrdinalIgnoreCase));
+            // Aplica filtro por FiltrarCategoriaSelecionada (se existir)
+            if (FiltrarCategoriaSelecionada != null)
+            {
+                listaDeSubcategorias = listaDeSubcategorias.Where(x => string.Equals(x.NomeFiltro, FiltrarCategoriaSelecionada.NomeFiltro,
+                    StringComparison.OrdinalIgnoreCase));
+            }
+
+            // Aplica filtro por texto de pesquisa (se informado)
+            if (!string.IsNullOrWhiteSpace(TextoPesquisa))
+            {
+                var busca = TextoPesquisa.Trim();
+                listaDeSubcategorias = listaDeSubcategorias.Where(sc => !string.IsNullOrEmpty(sc.NomeSubcategoria) &&
+                                          sc.NomeSubcategoria.Contains(busca, StringComparison.OrdinalIgnoreCase));
+            }
+            SubcategoriaModel.ListaDeSubcategorias = [.. listaDeSubcategorias];
         }
-        SubcategoriaModel.ListaDeSubcategorias = [.. listaDeSubcategorias];
+        catch (Exception ex)
+        {
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
+        }
     }
 
     public void ObterListas()
@@ -111,17 +130,23 @@ public partial class SubcategoriaViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            Mensagens.NomeDoMetodo = "ObterListas";
-            Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
             return;
         }
     }
 
     public void LimparDados()
     {
-        SubcategoriaModel.Id = 0;
-        SubcategoriaModel.NomeSubcategoria = null;
-        SubcategoriaModel.ListaDeSubcategorias = [.. SubcategoriaRepositorio.ObterSubcategorias()
-            .Where(x => x.NomeDoFiltro == SubcategoriaModel.NomeDoFiltro)];
+        try
+        {
+            SubcategoriaModel.Id = 0;
+            SubcategoriaModel.NomeSubcategoria = null;
+            SubcategoriaModel.ListaDeSubcategorias = [.. SubcategoriaRepositorio.ObterSubcategorias()
+                .Where(x => x.NomeFiltro == SubcategoriaModel.NomeFiltro)];
+        }
+        catch (Exception ex)
+        {
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
+        }
     }
 }

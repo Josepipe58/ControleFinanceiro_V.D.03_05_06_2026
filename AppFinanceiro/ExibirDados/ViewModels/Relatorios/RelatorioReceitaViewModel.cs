@@ -13,7 +13,7 @@ namespace AppFinanceiro.ExibirDados.ViewModels.Relatorios;
 
 public class RelatorioReceitaViewModel : ViewModelBase
 {
-    public AnoModel AnoModel { get; set; } = new();
+    public FiltrarAnoModel FiltrarAnoModel { get; set; } = new();
 
     private readonly ObservableCollection<Meses> _listaDeBeneficiosDoINSS = [];
     public ReadOnlyObservableCollection<Meses> ListaDeBeneficiosDoINSS { get; }
@@ -30,8 +30,8 @@ public class RelatorioReceitaViewModel : ViewModelBase
     private readonly ObservableCollection<Meses> _listaDoSaldoCarteira = [];
     public ReadOnlyObservableCollection<Meses> ListaDoSaldoCarteira { get; }
 
-    private Ano _filtrarReceitaPorAno;
-    public Ano FiltrarReceitaPorAno
+    private FiltrarAno _filtrarReceitaPorAno;
+    public FiltrarAno FiltrarReceitaPorAno
     {
         get => _filtrarReceitaPorAno;
         set
@@ -66,9 +66,24 @@ public class RelatorioReceitaViewModel : ViewModelBase
         //Carregar DataGrid do Saldo da Carteira.
         ListaDoSaldoCarteira = new ReadOnlyObservableCollection<Meses>(_listaDoSaldoCarteira);
 
-        ///Carregar ComboBox de Anos.
-        var listaDeAnos = AnoRepositorio.ObterListaDeAnos().ToList();
-        AnoModel.ListaDeAnos = listaDeAnos != null ? new ObservableCollection<Ano>(listaDeAnos) : [];
+        try
+        {
+            //Carregar ComboBox de Anos.
+            var listaDeAnos = FiltrarAnoRepositorio.ObterListaDeAnos().ToList();
+            FiltrarAnoModel.ListaDeAnos = listaDeAnos != null ? new ObservableCollection<FiltrarAno>(listaDeAnos) : [];
+
+            //Seleciona o primeiro ano disponível para carregar o relatório na abertura da tela.
+            var anoPadrao = FiltrarAnoModel.ListaDeAnos.FirstOrDefault();
+            if (anoPadrao != null)
+            {
+                FiltrarAnoModel.PesquisarAno = anoPadrao.PesquisarAno;
+                FiltrarReceitaPorAno = anoPadrao;
+            }
+        }
+        catch (Exception ex)
+        {
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
+        }
     }
 
     public void RelatoriosDeReceitas()
@@ -76,12 +91,12 @@ public class RelatorioReceitaViewModel : ViewModelBase
         try
         {
             int anoSelecionado = 0;
-            if (!string.IsNullOrEmpty(AnoModel.AnoDoCadastro))
-                anoSelecionado = Convert.ToInt32(AnoModel.AnoDoCadastro);
+            if (FiltrarAnoModel.PesquisarAno > 0)
+                anoSelecionado = FiltrarAnoModel.PesquisarAno;
 
             //Benefícios do INSS.
             var listaDeBeneficiosDoINSS = RelatorioReceitasRepositorio
-                .RelatorioDeBenefíciosDoINSS(anoSelecionado) ?? [];
+                .RelatorioDeBenefíciosDoINSS(anoSelecionado);
 
             _listaDeBeneficiosDoINSS.Clear();
             foreach (var item in listaDeBeneficiosDoINSS)
@@ -89,7 +104,7 @@ public class RelatorioReceitaViewModel : ViewModelBase
 
             //Benefícios do INSS, Juros da Poupança e Investimentos.
             var listaDeBeneficiosJurosEInvestimentos = RelatorioReceitasRepositorio
-                .RelatorioDeTodasAsReceitas(anoSelecionado) ?? [];
+                .RelatorioDeTodasAsReceitas(anoSelecionado);
 
             _listaDeBeneficiosJurosEInvestimentos.Clear();
             foreach (var item in listaDeBeneficiosJurosEInvestimentos)
@@ -97,7 +112,7 @@ public class RelatorioReceitaViewModel : ViewModelBase
 
             //Descontos no Benefício.
             var listaDeDescontosNoBeneficio = RelatorioReceitasRepositorio
-                .RelatorioDeDescontosNoBeneficioDoINSS(anoSelecionado) ?? [];
+                .RelatorioDeDescontosNoBeneficioDoINSS(anoSelecionado);
 
             _listaDeDescontosNoBeneficio.Clear();
             foreach (var item in listaDeDescontosNoBeneficio)
@@ -105,7 +120,7 @@ public class RelatorioReceitaViewModel : ViewModelBase
 
             //Fluxo de Caixa - Receitas Menos Despesas.
             var listaFluxoDeCaixa = RelatorioReceitasRepositorio
-                .RelatorioDoFluxoDeCaixaReceitasMenosDespesas(anoSelecionado) ?? [];
+                .RelatorioDoFluxoDeCaixaReceitasMenosDespesas(anoSelecionado);
 
             _listaFluxoDeCaixa.Clear();
             foreach (var item in listaFluxoDeCaixa)
@@ -113,7 +128,7 @@ public class RelatorioReceitaViewModel : ViewModelBase
 
             //Saldo da Carteira.
             var listaDoSaldoCarteira = RelatorioReceitasRepositorio
-                .RelatorioDoSaldoDaCarteiraPorMesEAno(anoSelecionado) ?? [];
+                .RelatorioDoSaldoDaCarteiraPorMesEAno(anoSelecionado);
 
             _listaDoSaldoCarteira.Clear();
             foreach (var item in listaDoSaldoCarteira)
@@ -121,8 +136,7 @@ public class RelatorioReceitaViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            Mensagens.NomeDoMetodo = "RelatoriosDeReceitas";
-            Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
             return;
         }
     }
@@ -136,17 +150,26 @@ public class RelatorioReceitaViewModel : ViewModelBase
             {
                 try
                 {
-                    AnoModel.AnoDoCadastro = DateTime.Now.Year.ToString();
+                    FiltrarAnoModel.PesquisarAno = DateTime.Now.Year;
                     RelatoriosDeReceitas();
                 }
                 catch (Exception ex)
                 {
-                    Mensagens.NomeDoMetodo = "Atualizar";
-                    Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                    Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                     return;
                 }
             });
             return _comandoAtualizarRelatorios;
         }
+    }
+
+    public override void Dispose()
+    {
+        _listaDeBeneficiosDoINSS.Clear();
+        _listaDeBeneficiosJurosEInvestimentos.Clear();
+        _listaDeDescontosNoBeneficio.Clear();
+        _listaFluxoDeCaixa.Clear();
+        _listaDoSaldoCarteira.Clear();
+        base.Dispose();
     }
 }

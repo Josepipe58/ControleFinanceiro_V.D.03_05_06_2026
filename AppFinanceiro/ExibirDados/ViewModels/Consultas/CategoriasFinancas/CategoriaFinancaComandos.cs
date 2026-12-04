@@ -37,8 +37,7 @@ public partial class CategoriaFinancaViewModel//CategoriaConsultarFinancaComando
                     }
                     catch (Exception ex)
                     {
-                        Mensagens.NomeDoMetodo = "Adicionar";
-                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                     }
                 }
                 else if (categoriaFinancaModel.Id > 0 && !string.IsNullOrWhiteSpace(categoriaFinancaModel.NomeCategoria))
@@ -82,8 +81,7 @@ public partial class CategoriaFinancaViewModel//CategoriaConsultarFinancaComando
                     }
                     catch (Exception ex)
                     {
-                        Mensagens.NomeDoMetodo = "Editar";
-                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                     }
                 }
                 else if (categoriaFinancaModel.Id == 0 && !string.IsNullOrWhiteSpace(categoriaFinancaModel.NomeCategoria))
@@ -130,10 +128,9 @@ public partial class CategoriaFinancaViewModel//CategoriaConsultarFinancaComando
                         Mensagens.SucessoAoExcluir(categoriaConsultarFinanca.Id);
                         LimparDados();
                     }
-                    catch (Exception erro)
+                    catch (Exception ex)
                     {
-                        Mensagens.NomeDoMetodo = "Excluir";
-                        Mensagens.ErroDeExcecaoENomeDoMetodo(erro, Mensagens.NomeDoMetodo);
+                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                         return;
                     }
                 }

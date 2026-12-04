@@ -53,23 +53,19 @@
                 <ComboBox Style="{StaticResource ComboBoxRoxo}" Height="40" Width="350" Margin="390,130,0,0" DisplayMemberPath="NomeSubcategoria" 
                           SelectedValuePath="Id" ItemsSource="{Binding SubcategoriaDespesaModel.ListaDeSubcategoriasDespesa}"
                           Text="{Binding ConsultarDespesaModel.NomeSubcategoria, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"                                
-                          SelectedItem="{Binding SubcategoriaDespesaSelecionada, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                          SelectedIndex="{Binding SubcategoriaDespesaModel.IndiceSelecionadoSubcategoria, Mode=TwoWay, 
-                          UpdateSourceTrigger=PropertyChanged}"/>
+                          SelectedItem="{Binding SubcategoriaDespesaSelecionada, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
 
                 <!--| ComboBox de Meses |-->
                 <ComboBox Style="{StaticResource ComboBoxRoxo}" Height="40" Width="230" Margin="760,130,0,0"
                           Text="{Binding ConsultarDespesaModel.Mes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                           ItemsSource="{Binding ConsultarDespesaModel.ListaDeMeses}"
-                          SelectedItem="{Binding MesSelecionado, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                          SelectedIndex="{Binding ConsultarDespesaModel.IndiceSelecionadoMes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                          SelectedItem="{Binding MesSelecionado, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
 
                 <!--| ComboBox de Anos |-->
                 <ComboBox Style="{StaticResource ComboBoxRoxo}" Height="40" Width="160" Margin="1010,130,0,0"
-                          Text="{Binding AnoModel.AnoDoCadastro, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                          Text="{Binding FiltrarAnoModel.PesquisarAno, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                           SelectedItem="{Binding FiltrarDespesaPorAno, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                          ItemsSource="{Binding AnoModel.ListaDeAnos}" DisplayMemberPath="AnoDoCadastro" SelectedValuePath="Id"
-                          SelectedIndex="{Binding ConsultarDespesaModel.IndiceSelecionadoAno, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                          ItemsSource="{Binding FiltrarAnoModel.ListaDeAnos}" DisplayMemberPath="PesquisarAno" SelectedValuePath="Id"/>
 
                 <!--| Botões |-->
                 <Button Content="Atualizar"  Style="{StaticResource BtnRoxoArredondado}" Command="{Binding ComandoAtualizar}"

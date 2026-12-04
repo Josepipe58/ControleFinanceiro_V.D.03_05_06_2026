@@ -39,8 +39,7 @@ public partial class SubcategoriaDespesaViewModel// SubcategoriaDespesaComandos
                     }
                     catch (Exception ex)
                     {
-                        Mensagens.NomeDoMetodo = "Adicionar";
-                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                     }
                 }
                 else if (subcategoriaDespesaModel.Id > 0 && !string.IsNullOrWhiteSpace(subcategoriaDespesaModel.NomeSubcategoria))
@@ -86,8 +85,7 @@ public partial class SubcategoriaDespesaViewModel// SubcategoriaDespesaComandos
                     }
                     catch (Exception ex)
                     {
-                        Mensagens.NomeDoMetodo = "Editar";
-                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                     }
                 }
                 else if (subcategoriaDespesaModel.Id == 0 && !string.IsNullOrWhiteSpace(subcategoriaDespesaModel.NomeSubcategoria))
@@ -134,10 +132,9 @@ public partial class SubcategoriaDespesaViewModel// SubcategoriaDespesaComandos
                         Mensagens.SucessoAoExcluir(subcategoriaDespesa.Id);
                         LimparDados();
                     }
-                    catch (Exception erro)
+                    catch (Exception ex)
                     {
-                        Mensagens.NomeDoMetodo = "Excluir";
-                        Mensagens.ErroDeExcecaoENomeDoMetodo(erro, Mensagens.NomeDoMetodo);
+                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                         return;
                     }
                 }
@@ -164,8 +161,9 @@ public partial class SubcategoriaDespesaViewModel// SubcategoriaDespesaComandos
         {
             _comandoAtualizarSubcategoriaDespesa ??= new RelayCommand(param =>
             {
-                SubcategoriaDespesaModel.NomeCategoria = CategoriaDespesaModel
-                .ListaDeCategoriasDespesa[0].NomeCategoria;
+                if (CategoriaDespesaModel.ListaDeCategoriasDespesa.Count > 0)
+                    SubcategoriaDespesaModel.NomeCategoria = CategoriaDespesaModel
+                        .ListaDeCategoriasDespesa[0].NomeCategoria;
                 TextoPesquisa = string.Empty;
                 LimparDados();
             });

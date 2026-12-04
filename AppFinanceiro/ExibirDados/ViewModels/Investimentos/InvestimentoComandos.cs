@@ -25,11 +25,17 @@ public partial class InvestimentoViewModel // InvestimentoComandos
 
                 if (investimentoModel.Id == 0 && !string.IsNullOrEmpty(investimentoModel.Valor))
                 {
+                    if (!Moeda.TryParse(investimentoModel.Valor, out decimal valor))
+                    {
+                        Mensagens.ValorInvalido();
+                        return;
+                    }
+
                     Investimento investimento = new()
                     {
                         NomeCategoria = investimentoModel.NomeCategoria,
                         NomeSubcategoria = investimentoModel.NomeSubcategoria,
-                        Valor = Convert.ToDecimal(investimentoModel.Valor.ToString().Replace("R$", "")),
+                        Valor = valor,
                         Tipo = investimentoModel.Tipo,
                         Data = investimentoModel.Data,
                     };
@@ -37,7 +43,7 @@ public partial class InvestimentoViewModel // InvestimentoComandos
                     {
                         NomeCategoria = investimentoModel.NomeCategoria,
                         NomeSubcategoria = investimentoModel.NomeSubcategoria,
-                        Valor = Convert.ToDecimal(investimentoModel.Valor.ToString().Replace("R$", "")),
+                        Valor = valor,
                         Tipo = investimentoModel.Tipo,
                         Data = investimentoModel.Data,
                     };
@@ -59,8 +65,7 @@ public partial class InvestimentoViewModel // InvestimentoComandos
                         }
                         catch (Exception ex)
                         {
-                            Mensagens.NomeDoMetodo = "Adicionar";
-                            Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                         }
                     }
                     else
@@ -74,8 +79,7 @@ public partial class InvestimentoViewModel // InvestimentoComandos
                         }
                         catch (Exception ex)
                         {
-                            Mensagens.NomeDoMetodo = "Adicionar";
-                            Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                             return;
                         }
                     }
@@ -115,7 +119,7 @@ public partial class InvestimentoViewModel // InvestimentoComandos
                             Id = investimentoModel.Id,
                             NomeCategoria = investimentoModel.NomeCategoria,
                             NomeSubcategoria = investimentoModel.NomeSubcategoria,
-                            Valor = Convert.ToDecimal(investimentoModel.Valor.ToString().Replace("R$", "")),
+                            Valor = Moeda.Parsear(investimentoModel.Valor),
                             Tipo = investimentoModel.Tipo,
                             Data = investimentoModel.Data,
                         };
@@ -125,8 +129,7 @@ public partial class InvestimentoViewModel // InvestimentoComandos
                     }
                     catch (Exception ex)
                     {
-                        Mensagens.NomeDoMetodo = "Editar";
-                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                     }
                 }
                 else if (investimentoModel.Id == 0 && !string.IsNullOrEmpty(investimentoModel.Valor))
@@ -175,8 +178,7 @@ public partial class InvestimentoViewModel // InvestimentoComandos
                     }
                     catch (Exception ex)
                     {
-                        Mensagens.NomeDoMetodo = "Excluir";
-                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                         return;
                     }
                 }
@@ -202,10 +204,12 @@ public partial class InvestimentoViewModel // InvestimentoComandos
         {
             _comandoAtualizarInvestimento ??= new RelayCommand(param =>
             {
-                InvestimentoModel.NomeCategoria = CategoriaModel.ListaDeCategorias[0].NomeCategoria;
-                InvestimentoModel.NomeSubcategoria = SubcategoriaModel.ListaDeSubcategorias[0].NomeSubcategoria;
+                if (CategoriaModel.ListaDeCategorias.Count > 0)
+                    InvestimentoModel.NomeCategoria = CategoriaModel.ListaDeCategorias[0].NomeCategoria;
+                if (SubcategoriaModel.ListaDeSubcategorias.Count > 0)
+                    InvestimentoModel.NomeSubcategoria = SubcategoriaModel.ListaDeSubcategorias[0].NomeSubcategoria;
                 InvestimentoModel.Data = DateTime.Now;
-                AnoModel.AnoDoCadastro = DateTime.Now.Year.ToString();
+                FiltrarAnoModel.PesquisarAno = DateTime.Now.Year;
                 LimparDados();
             });
             return _comandoAtualizarInvestimento;
@@ -224,10 +228,10 @@ public partial class InvestimentoViewModel // InvestimentoComandos
                     InvestimentoModel.Id = investimento.Id;
                     InvestimentoModel.NomeCategoria = investimento.NomeCategoria;
                     InvestimentoModel.NomeSubcategoria = investimento.NomeSubcategoria;
-                    InvestimentoModel.Valor = investimento.Valor.ToString();
+                    InvestimentoModel.Valor = Moeda.Formatar(investimento.Valor);
                     InvestimentoModel.Data = investimento.Data;
                     InvestimentoModel.Tipo = investimento.Tipo;
-                    AnoModel.AnoDoCadastro = investimento.Data.Year.ToString();
+                    FiltrarAnoModel.PesquisarAno = investimento.Data.Year;
                 }
             });
             return _comandoDuploClickInvestimento;
@@ -247,9 +251,9 @@ public partial class InvestimentoViewModel // InvestimentoComandos
                     // Obtém o TextBox do sender
                     if (e.OriginalSource is TextBox txt)
                     {
-                        if (double.TryParse(txt.Text.ToString().Replace("R$", "").Trim(), out double valorDouble))
+                        if (Moeda.TryParse(txt.Text, out decimal valor))
                         {
-                            txt.Text = string.Format("{0:c}", valorDouble);
+                            txt.Text = Moeda.Formatar(valor);
                             // Atualiza o valor no ViewModel
                             InvestimentoModel.Valor = txt.Text;
                         }

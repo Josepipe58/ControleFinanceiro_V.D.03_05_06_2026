@@ -68,7 +68,7 @@
                 <ComboBox Style="{DynamicResource ComboBoxRoxo}" Height="40" Width="340" Margin="585,90,0,0"
                           Text="{Binding SubcategoriaDespesaModel.NomeCategoria, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                           ItemsSource="{Binding CategoriaDespesaModel.ListaDeCategoriasDespesa}" DisplayMemberPath="NomeCategoria" 
-                          SelectedValuePath="Id" SelectedValue="{Binding SubcategoriaDespesaModel.CategoriaDespesaId}" SelectedIndex="0"/>
+                          SelectedValuePath="Id" SelectedValue="{Binding SubcategoriaDespesaModel.CategoriaDespesaId}"/>
 
                 <!--| Botões |-->
                 <Button Content="Adicionar" Command="{Binding ComandoAdicionarSubcategoriaDespesa}" Style="{StaticResource BtnRoxoArredondado}"

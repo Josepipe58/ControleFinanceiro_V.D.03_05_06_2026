@@ -1,4 +1,5 @@
 ﻿using AppFinanceiro.ExibirDados.Comandos;
+using AppFinanceiro.GerenciarDados;
 using System.Windows.Input;
 
 namespace AppFinanceiro.ExibirDados.ViewModels.Consultas.ConsultarFinancas;
@@ -12,11 +13,18 @@ public partial class ConsultarFinancaViewModel// ConsultarFinancaComandos.
         {
             _comandoAtualizar ??= new RelayCommand(param =>
             {
-                //Carregar ComboBox de Categorias.
-                CategoriaFinancaModel.ListaDeCategoriasFinanca = [.. _categoriaFinancaRepositorio.ObterListaDeTodos() ?? []];
+                try
+                {
+                    //Carregar ComboBox de Categorias.
+                    CategoriaFinancaModel.ListaDeCategoriasFinanca = [.. _categoriaFinancaRepositorio.ObterListaDeTodos()];
 
-                ConsultarFinancaModel.IndiceSelecionadoMes = -1;
-                ConsultarFinancaModel.IndiceSelecionadoAno = -1;
+                    MesSelecionado = null;
+                    FiltrarFinancaPorAno = null;
+                }
+                catch (Exception ex)
+                {
+                    Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
+                }
             });
             return _comandoAtualizar;
         }

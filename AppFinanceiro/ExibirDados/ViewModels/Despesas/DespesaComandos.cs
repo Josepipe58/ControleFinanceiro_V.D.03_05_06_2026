@@ -34,7 +34,7 @@ public partial class DespesaViewModel// DespesaComandos
                         {
                             NomeCategoria = despesaModel.NomeCategoria,
                             NomeSubcategoria = despesaModel.NomeSubcategoria,
-                            Valor = Convert.ToDecimal(despesaModel.Valor.ToString().Replace("R$", "")),
+                            Valor = Moeda.Parsear(despesaModel.Valor),
                             Tipo = despesaModel.Tipo,
                             Data = despesaModel.Data,
                         };
@@ -44,8 +44,7 @@ public partial class DespesaViewModel// DespesaComandos
                     }
                     catch (Exception ex)
                     {
-                        Mensagens.NomeDoMetodo = "Adicionar";
-                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                     }
                 }
                 else if (despesaModel.Id > 0 && !string.IsNullOrEmpty(despesaModel.Valor))
@@ -83,7 +82,7 @@ public partial class DespesaViewModel// DespesaComandos
                             Id = despesaModel.Id,
                             NomeCategoria = despesaModel.NomeCategoria,
                             NomeSubcategoria = despesaModel.NomeSubcategoria,
-                            Valor = Convert.ToDecimal(despesaModel.Valor.ToString().Replace("R$", "")),
+                            Valor = Moeda.Parsear(despesaModel.Valor),
                             Tipo = despesaModel.Tipo,
                             Data = despesaModel.Data,
                         };
@@ -93,8 +92,7 @@ public partial class DespesaViewModel// DespesaComandos
                     }
                     catch (Exception ex)
                     {
-                        Mensagens.NomeDoMetodo = "Editar";
-                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                     }
                 }
                 else if (despesaModel.Id == 0 && !string.IsNullOrEmpty(despesaModel.Valor))
@@ -143,8 +141,7 @@ public partial class DespesaViewModel// DespesaComandos
                     }
                     catch (Exception ex)
                     {
-                        Mensagens.NomeDoMetodo = "Excluir";
-                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                         return;
                     }
                 }
@@ -170,10 +167,12 @@ public partial class DespesaViewModel// DespesaComandos
         {
             _comandoAtualizarDespesa ??= new RelayCommand(param =>
             {
-                DespesaModel.NomeCategoria = CategoriaModel.ListaDeCategorias[0].NomeCategoria;
-                DespesaModel.NomeSubcategoria = SubcategoriaModel.ListaDeSubcategorias[0].NomeSubcategoria;
+                if (CategoriaModel.ListaDeCategorias.Count > 0)
+                    DespesaModel.NomeCategoria = CategoriaModel.ListaDeCategorias[0].NomeCategoria;
+                if (SubcategoriaModel.ListaDeSubcategorias.Count > 0)
+                    DespesaModel.NomeSubcategoria = SubcategoriaModel.ListaDeSubcategorias[0].NomeSubcategoria;
                 DespesaModel.Data = DateTime.Now;
-                AnoModel.AnoDoCadastro = DateTime.Now.Year.ToString();
+                FiltrarAnoModel.PesquisarAno = DateTime.Now.Year;
                 LimparDados();
             });
             return _comandoAtualizarDespesa;
@@ -192,9 +191,9 @@ public partial class DespesaViewModel// DespesaComandos
                     DespesaModel.Id = despesa.Id;
                     DespesaModel.NomeCategoria = despesa.NomeCategoria;
                     DespesaModel.NomeSubcategoria = despesa.NomeSubcategoria;
-                    DespesaModel.Valor = despesa.Valor.ToString();
+                    DespesaModel.Valor = Moeda.Formatar(despesa.Valor);
                     DespesaModel.Data = despesa.Data;
-                    AnoModel.AnoDoCadastro = despesa.Data.Year.ToString();
+                    FiltrarAnoModel.PesquisarAno = despesa.Data.Year;
                 }
             });
             return _comandoDuploClickDespesa;
@@ -214,9 +213,9 @@ public partial class DespesaViewModel// DespesaComandos
                     // Obtém o TextBox do sender
                     if (e.OriginalSource is TextBox txt)
                     {
-                        if (double.TryParse(txt.Text.ToString().Replace("R$", "").Trim(), out double valorDouble))
+                        if (Moeda.TryParse(txt.Text, out decimal valor))
                         {
-                            txt.Text = string.Format("{0:c}", valorDouble);
+                            txt.Text = Moeda.Formatar(valor);
                             // Atualiza o valor no ViewModel
                             DespesaModel.Valor = txt.Text;
                         }

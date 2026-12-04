@@ -65,34 +65,6 @@ public abstract class ConsultasBase : ViewModelBase
         }
     }
 
-    private int _indiceSelecionadoMes;
-    public int IndiceSelecionadoMes
-    {
-        get => _indiceSelecionadoMes;
-        set
-        {
-            if (_indiceSelecionadoMes != value)
-            {
-                _indiceSelecionadoMes = value;
-                OnPropertyChanged(nameof(IndiceSelecionadoMes));
-            }
-        }
-    }
-
-    private int _indiceSelecionadoAno;
-    public int IndiceSelecionadoAno
-    {
-        get => _indiceSelecionadoAno;
-        set
-        {
-            if (_indiceSelecionadoAno != value)
-            {
-                _indiceSelecionadoAno = value;
-                OnPropertyChanged(nameof(IndiceSelecionadoAno));
-            }
-        }
-    }
-
     private List<string> _listaDeMeses;
     public List<string> ListaDeMeses
     {

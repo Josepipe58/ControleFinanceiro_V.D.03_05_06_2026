@@ -32,7 +32,7 @@ public partial class ReceitaViewModel // ReceitaComandos
                         {
                             NomeCategoria = receitaModel.NomeCategoria,
                             NomeSubcategoria = receitaModel.NomeSubcategoria,
-                            Valor = Convert.ToDecimal(receitaModel.Valor.ToString().Replace("R$", "")),
+                            Valor = Moeda.Parsear(receitaModel.Valor),
                             Tipo = receitaModel.Tipo,
                             Data = receitaModel.Data,
                         };
@@ -42,8 +42,7 @@ public partial class ReceitaViewModel // ReceitaComandos
                     }
                     catch (Exception ex)
                     {
-                        Mensagens.NomeDoMetodo = "Adicionar";
-                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                     }
                 }
                 else if (receitaModel.Id > 0 && !string.IsNullOrEmpty(receitaModel.Valor))
@@ -81,7 +80,7 @@ public partial class ReceitaViewModel // ReceitaComandos
                             Id = receitaModel.Id,
                             NomeCategoria = receitaModel.NomeCategoria,
                             NomeSubcategoria = receitaModel.NomeSubcategoria,
-                            Valor = Convert.ToDecimal(receitaModel.Valor.ToString().Replace("R$", "")),
+                            Valor = Moeda.Parsear(receitaModel.Valor),
                             Tipo = receitaModel.Tipo,
                             Data = receitaModel.Data,
                         };
@@ -91,8 +90,7 @@ public partial class ReceitaViewModel // ReceitaComandos
                     }
                     catch (Exception ex)
                     {
-                        Mensagens.NomeDoMetodo = "Editar";
-                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                     }
                 }
                 else if (receitaModel.Id == 0 && !string.IsNullOrEmpty(receitaModel.Valor))
@@ -141,8 +139,7 @@ public partial class ReceitaViewModel // ReceitaComandos
                     }
                     catch (Exception ex)
                     {
-                        Mensagens.NomeDoMetodo = "Excluir";
-                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex, Mensagens.NomeDoMetodo);
+                        Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                         return;
                     }
                 }
@@ -168,10 +165,12 @@ public partial class ReceitaViewModel // ReceitaComandos
         {
             _comandoAtualizarReceita ??= new RelayCommand(param =>
             {
-                ReceitaModel.NomeCategoria = CategoriaModel.ListaDeCategorias[0].NomeCategoria;
-                ReceitaModel.NomeSubcategoria = SubcategoriaModel.ListaDeSubcategorias[0].NomeSubcategoria;
+                if (CategoriaModel.ListaDeCategorias.Count > 0)
+                    ReceitaModel.NomeCategoria = CategoriaModel.ListaDeCategorias[0].NomeCategoria;
+                if (SubcategoriaModel.ListaDeSubcategorias.Count > 0)
+                    ReceitaModel.NomeSubcategoria = SubcategoriaModel.ListaDeSubcategorias[0].NomeSubcategoria;
                 ReceitaModel.Data = DateTime.Now;
-                AnoModel.AnoDoCadastro = DateTime.Now.Year.ToString();
+                FiltrarAnoModel.PesquisarAno = DateTime.Now.Year;
                 LimparDados();
             });
             return _comandoAtualizarReceita;
@@ -190,10 +189,10 @@ public partial class ReceitaViewModel // ReceitaComandos
                     ReceitaModel.Id = receita.Id;
                     ReceitaModel.NomeCategoria = receita.NomeCategoria;
                     ReceitaModel.NomeSubcategoria = receita.NomeSubcategoria;
-                    ReceitaModel.Valor = receita.Valor.ToString();
+                    ReceitaModel.Valor = Moeda.Formatar(receita.Valor);
                     ReceitaModel.Data = receita.Data;
                     ReceitaModel.Tipo = receita.Tipo;
-                    AnoModel.AnoDoCadastro = receita.Data.Year.ToString();
+                    FiltrarAnoModel.PesquisarAno = receita.Data.Year;
                 }
             });
             return _comandoDuploClickReceita;
@@ -213,9 +212,9 @@ public partial class ReceitaViewModel // ReceitaComandos
                     // Obtém o TextBox do sender
                     if (e.OriginalSource is TextBox txt)
                     {
-                        if (double.TryParse(txt.Text.ToString().Replace("R$", "").Trim(), out double valorDouble))
+                        if (Moeda.TryParse(txt.Text, out decimal valor))
                         {
-                            txt.Text = string.Format("{0:c}", valorDouble);
+                            txt.Text = Moeda.Formatar(valor);
                             // Atualiza o valor no ViewModel
                             ReceitaModel.Valor = txt.Text;
                         }

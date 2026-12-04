@@ -69,17 +69,16 @@
                 </Grid>
 
                 <!--| ComboBox do Nome do Filtro |-->
-                <ComboBox Style="{DynamicResource ComboBoxRoxo}" Width="200" DisplayMemberPath="NomeDoFiltro"  SelectedValuePath="Id"
-                          Text="{Binding SubcategoriaModel.NomeDoFiltro, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"                             
-                          ItemsSource="{Binding CategoriaModel.ListaDeFiltrarCategorias}" Height="40" Margin="445,95,0,0" SelectedIndex="0"  
+                <ComboBox Style="{DynamicResource ComboBoxRoxo}" Width="200" DisplayMemberPath="NomeFiltro"  SelectedValuePath="Id"
+                          Text="{Binding SubcategoriaModel.NomeFiltro, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"                             
+                          ItemsSource="{Binding CategoriaModel.ListaDeFiltrarCategorias}" Height="40" Margin="445,95,0,0"  
                           SelectedItem="{Binding FiltrarCategoriaSelecionada, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
 
                 <!--| ComboBox de Categorias |-->
                 <ComboBox Style="{DynamicResource ComboBoxRoxo}" Height="40" Width="340" Margin="855,95,0,0"
                           Text="{Binding SubcategoriaModel.NomeCategoria, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                           ItemsSource="{Binding CategoriaModel.ListaDeCategorias}" DisplayMemberPath="NomeCategoria" 
-                          SelectedValuePath="Id" SelectedValue="{Binding SubcategoriaModel.CategoriaId}"
-                          SelectedIndex="{Binding CategoriaModel.IndiceSelecionadoCategoria, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                          SelectedValuePath="Id" SelectedValue="{Binding SubcategoriaModel.CategoriaId}"/>
 
                 <!--| Botões |-->
                 <Button Content="Adicionar" Command="{Binding ComandoAdicionarSubcategoria}" Style="{StaticResource BtnRoxoArredondado}"
@@ -103,7 +102,7 @@
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Código" Binding="{Binding FiltrarCategoriaId, StringFormat=\{0:D4\}}" Width="100"
                                             ElementStyle="{StaticResource CentralizarNumeros}"/>
-                        <DataGridTextColumn Header="Nome do Filtro" Binding="{Binding NomeDoFiltro}" Width="150"
+                        <DataGridTextColumn Header="Nome do Filtro" Binding="{Binding NomeFiltro}" Width="150"
                                             ElementStyle="{StaticResource CentralizarStrings}"/>
                         <DataGridTextColumn Header="Código" Binding="{Binding CategoriaId, StringFormat=\{0:D4\}}" Width="100"
                                             ElementStyle="{StaticResource CentralizarNumeros}"/>

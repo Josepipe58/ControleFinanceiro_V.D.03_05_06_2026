@@ -42,10 +42,10 @@
 
                 <!--| ComboBox de Anos |-->
                 <ComboBox Name="CbxAno" Style="{DynamicResource ComboBoxRoxo}" Width="160"
-                          Text="{Binding AnoModel.AnoDoCadastro, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                          Text="{Binding FiltrarAnoModel.PesquisarAno, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                           SelectedItem="{Binding FiltrarDespesaPorAno, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                          ItemsSource="{Binding AnoModel.ListaDeAnos}" DisplayMemberPath="AnoDoCadastro" SelectedValuePath="Id"
-                          SelectedIndex="0" Margin="275,120,0,0" Height="40"/>
+                          ItemsSource="{Binding FiltrarAnoModel.ListaDeAnos}" DisplayMemberPath="PesquisarAno" SelectedValuePath="Id"
+                          Margin="275,120,0,0" Height="40"/>
 
                 <!--| Botões |-->
                 <Button Content="Atualizar" Style="{DynamicResource BtnRoxoArredondado}" Margin="455,120,0,0"

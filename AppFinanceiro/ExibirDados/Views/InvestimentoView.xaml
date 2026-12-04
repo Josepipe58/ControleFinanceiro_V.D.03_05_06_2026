@@ -64,19 +64,19 @@
                 </TextBox>
 
                 <TextBox Width="200" Style="{DynamicResource TextBoxRoxo}" Margin="1115,105,0,0"
-                         Text="{Binding SaldoFinanceiroModel.SaldoDaCarteira, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged,
+                         IsReadOnly="True" Text="{Binding SaldoFinanceiroModel.SaldoDaCarteira, Mode=OneWay,
                          StringFormat= \{0:C2\}}"/>
 
                 <TextBox Style="{DynamicResource TextBoxRoxo}" Margin="1115,190,0,0" Width="200"
-                         Text="{Binding SaldoFinanceiroModel.SaldoDaPoupanca, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged,
+                         IsReadOnly="True" Text="{Binding SaldoFinanceiroModel.SaldoDaPoupanca, Mode=OneWay,
                          StringFormat= \{0:C2\}}"/>
 
                 <TextBox Style="{DynamicResource TextBoxRoxo}" Margin="1325,105,0,0" Width="200"
-                         Text="{Binding SaldoFinanceiroModel.SaldoDeInvestimento, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged,
+                         IsReadOnly="True" Text="{Binding SaldoFinanceiroModel.SaldoDeInvestimento, Mode=OneWay,
                          StringFormat= \{0:C2\}}"/>
 
                 <TextBox Style="{DynamicResource TextBoxRoxo}" Margin="1325,190,0,0" Width="200"
-                         Text="{Binding SaldoFinanceiroModel.SaldoTotal, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged,
+                         IsReadOnly="True" Text="{Binding SaldoFinanceiroModel.SaldoTotal, Mode=OneWay,
                          StringFormat= \{0:C2\}}"/>
 
                 <!--| Calendário |-->
@@ -85,10 +85,9 @@
 
                 <!--| ComboBox de Anos |-->
                 <ComboBox Style="{DynamicResource ComboBoxRoxo}" Height="40" Width="120" Margin="460,100,0,0"
-                          Text="{Binding AnoModel.AnoDoCadastro, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                          Text="{Binding FiltrarAnoModel.PesquisarAno, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                           SelectedItem="{Binding FiltrarInvestimentoPorAno, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                          ItemsSource="{Binding AnoModel.ListaDeAnos}" DisplayMemberPath="AnoDoCadastro" SelectedValuePath="Id"
-                          SelectedIndex="0"/>
+                          ItemsSource="{Binding FiltrarAnoModel.ListaDeAnos}" DisplayMemberPath="PesquisarAno" SelectedValuePath="Id"/>
 
                 <!--| ComboBox Tipos de Operação |-->
                 <ComboBox Style="{DynamicResource ComboBoxRoxo}" Height="40" Width="165" Margin="590,100,0,0"
@@ -99,8 +98,7 @@
                 <ComboBox Style="{DynamicResource ComboBoxRoxo}" Height="40" Width="340" Margin="765,100,0,0"
                           Text="{Binding InvestimentoModel.NomeCategoria, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                           ItemsSource="{Binding CategoriaModel.ListaDeCategorias}" DisplayMemberPath="NomeCategoria" SelectedValuePath="Id"
-                          SelectedItem="{Binding CategoriaSelecionada, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                          SelectedIndex="0"/>
+                          SelectedItem="{Binding CategoriaSelecionada, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
 
                 <!--| ComboBox de Subcategorias |-->
                 <ComboBox Style="{DynamicResource ComboBoxRoxo}" Height="40" Width="340" Margin="765,185,0,0"
