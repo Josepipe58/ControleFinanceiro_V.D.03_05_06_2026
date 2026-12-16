@@ -44,7 +44,7 @@ public class SaldoFinanceiroRepositorio
             .Sum(x => (decimal?)x.Valor) ?? 0m;
 
         var saldoAnteriorCarteira = consultaReceita
-            .Where(x => x.NomeSubcategoria == "Saldo Anterior da Carteira")
+            .Where(x => x.NomeCategoria == "Saldo da Carteira")
             .Sum(x => (decimal?)x.Valor) ?? 0m;
 
         var saldoCarteira = saldoAnteriorCarteira + (totalSaques - trocoDoPix) - totalDespesas;

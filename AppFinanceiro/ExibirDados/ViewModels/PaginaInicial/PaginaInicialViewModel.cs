@@ -17,184 +17,14 @@ namespace AppFinanceiro.ExibirDados.ViewModels.PaginaInicial;
 
 public class PaginaInicialViewModel : ViewModelBase
 {
-    private static readonly SKColor[] CoresDasFatias =
-    [
-        SKColor.Parse("#4ADAEC"),
-        SKColor.Parse("#10E63A"),
-        SKColor.Parse("#FFC047"),
-        SKColor.Parse("#FFFD74"),
-        SKColor.Parse("#C50FEF"),
-        SKColor.Parse("#E2DD6E"),
-        SKColor.Parse("#FBA1AA"),
-        SKColor.Parse("#07F3C0"),
-        SKColor.Parse("#F7D807"),
-        SKColor.Parse("#EF114E"),
-        SKColor.Parse("#2330B0"),
-        SKColor.Parse("#462AD8"),
-    ];
-
+    public PaginaInicialModel PaginaInicialModel { get; set; } = new();
     private readonly SaldoFinanceiroRepositorio _saldoRepositorio = new();
-
     public FiltrarAnoModel FiltrarAnoModel { get; } = new();
-
     public SolidColorPaint LegendTextPaint { get; } = new(SKColors.White);
     public SolidColorPaint TooltipTextPaint { get; } = new(SKColors.White);
     public SolidColorPaint TooltipBackgroundPaint { get; } = new(SKColor.Parse("#1C0E49"));
-
-    private ISeries[] _seriesDespesas = [];
-    public ISeries[] SeriesDespesas
-    {
-        get => _seriesDespesas;
-        private set
-        {
-            _seriesDespesas = value;
-            OnPropertyChanged(nameof(SeriesDespesas));
-        }
-    }
-
-    private ISeries[] _seriesReceitas = [];
-    public ISeries[] SeriesReceitas
-    {
-        get => _seriesReceitas;
-        private set
-        {
-            _seriesReceitas = value;
-            OnPropertyChanged(nameof(SeriesReceitas));
-        }
-    }
-
-    private ISeries[] _seriesSaldos = [];
-    public ISeries[] SeriesSaldos
-    {
-        get => _seriesSaldos;
-        private set
-        {
-            _seriesSaldos = value;
-            OnPropertyChanged(nameof(SeriesSaldos));
-        }
-    }
-
-    private ISeries[] _seriesEvolucaoMensal = [];
-    public ISeries[] SeriesEvolucaoMensal
-    {
-        get => _seriesEvolucaoMensal;
-        private set
-        {
-            _seriesEvolucaoMensal = value;
-            OnPropertyChanged(nameof(SeriesEvolucaoMensal));
-        }
-    }
-
-    private Axis[] _eixosEvolucaoMensalX = CriarEixoX(12);
-    public Axis[] EixosEvolucaoMensalX
-    {
-        get => _eixosEvolucaoMensalX;
-        private set
-        {
-            _eixosEvolucaoMensalX = value;
-            OnPropertyChanged(nameof(EixosEvolucaoMensalX));
-        }
-    }
-
-    public Axis[] EixosEvolucaoMensalY { get; } = CriarEixoY();
-
-    private string _totalReceitas = Moeda.Formatar(0m);
-    public string TotalReceitas
-    {
-        get => _totalReceitas;
-        private set
-        {
-            _totalReceitas = value;
-            OnPropertyChanged(nameof(TotalReceitas));
-        }
-    }
-
-    private string _totalDespesas = Moeda.Formatar(0m);
-    public string TotalDespesas
-    {
-        get => _totalDespesas;
-        private set
-        {
-            _totalDespesas = value;
-            OnPropertyChanged(nameof(TotalDespesas));
-        }
-    }
-
-    private string _saldoDoAno = Moeda.Formatar(0m);
-    public string SaldoDoAno
-    {
-        get => _saldoDoAno;
-        private set
-        {
-            _saldoDoAno = value;
-            OnPropertyChanged(nameof(SaldoDoAno));
-        }
-    }
-
-    private string _saldoDaCarteira = Moeda.Formatar(0m);
-    public string SaldoDaCarteira
-    {
-        get => _saldoDaCarteira;
-        private set
-        {
-            _saldoDaCarteira = value;
-            OnPropertyChanged(nameof(SaldoDaCarteira));
-        }
-    }
-
-    private bool _temDadosDespesas;
-    public bool TemDadosDespesas
-    {
-        get => _temDadosDespesas;
-        private set
-        {
-            _temDadosDespesas = value;
-            OnPropertyChanged(nameof(TemDadosDespesas));
-            OnPropertyChanged(nameof(SemDadosDespesas));
-        }
-    }
-    public bool SemDadosDespesas => !TemDadosDespesas;
-
-    private bool _temDadosReceitas;
-    public bool TemDadosReceitas
-    {
-        get => _temDadosReceitas;
-        private set
-        {
-            _temDadosReceitas = value;
-            OnPropertyChanged(nameof(TemDadosReceitas));
-            OnPropertyChanged(nameof(SemDadosReceitas));
-        }
-    }
-    public bool SemDadosReceitas => !TemDadosReceitas;
-
-    private bool _temDadosSaldos;
-    public bool TemDadosSaldos
-    {
-        get => _temDadosSaldos;
-        private set
-        {
-            _temDadosSaldos = value;
-            OnPropertyChanged(nameof(TemDadosSaldos));
-            OnPropertyChanged(nameof(SemDadosSaldos));
-        }
-    }
-    public bool SemDadosSaldos => !TemDadosSaldos;
-
-    private bool _temDadosEvolucao;
-    public bool TemDadosEvolucao
-    {
-        get => _temDadosEvolucao;
-        private set
-        {
-            _temDadosEvolucao = value;
-            OnPropertyChanged(nameof(TemDadosEvolucao));
-            OnPropertyChanged(nameof(SemDadosEvolucao));
-        }
-    }
-    public bool SemDadosEvolucao => !TemDadosEvolucao;
-
     private FiltrarAno _filtrarPaginaInicialPorAno;
+
     public FiltrarAno FiltrarPaginaInicialPorAno
     {
         get => _filtrarPaginaInicialPorAno;
@@ -243,28 +73,28 @@ public class PaginaInicialViewModel : ViewModelBase
             var saldos = PaginaInicialRepositorio.ObterSaldoPorDestino(ano);
             var evolucao = PaginaInicialRepositorio.ObterEvolucaoMensal(ano);
 
-            SeriesDespesas = CriarSeries(despesas, limiteDeFatias: 8);
-            SeriesReceitas = CriarSeries(receitas, limiteDeFatias: 8, mostrarRotulos: true);
-            SeriesSaldos = CriarSeries(saldos, limiteDeFatias: 3, innerRadius: 48, mostrarRotulos: true);
+            PaginaInicialModel.SeriesDespesas = CriarSeries(despesas, limiteDeFatias: 8);
+            PaginaInicialModel.SeriesReceitas = CriarSeries(receitas, limiteDeFatias: 8, mostrarRotulos: true);
+            PaginaInicialModel.SeriesSaldos = CriarSeries(saldos, limiteDeFatias: 3, innerRadius: 48, mostrarRotulos: true);
 
             //Meses sem movimento depois do último lançamento não entram no gráfico,
             //para a linha não despencar para zero em um mês ainda não fechado.
             int mesesVisiveis = ObterMesesVisiveis(evolucao, ano);
-            SeriesEvolucaoMensal = CriarSeriesEvolucaoMensal(evolucao, mesesVisiveis);
-            EixosEvolucaoMensalX = CriarEixoX(mesesVisiveis);
+            PaginaInicialModel.SeriesEvolucaoMensal = CriarSeriesEvolucaoMensal(evolucao, mesesVisiveis);
+            PaginaInicialModel.EixosEvolucaoMensalX = PaginaInicialModel.CriarEixoX(mesesVisiveis);
 
-            TemDadosDespesas = despesas.Count > 0;
-            TemDadosReceitas = receitas.Count > 0;
-            TemDadosSaldos = saldos.Count > 0;
-            TemDadosEvolucao = evolucao.Receitas.Any(v => v > 0) || evolucao.Despesas.Any(v => v > 0);
+            PaginaInicialModel.TemDadosDespesas = despesas.Count > 0;
+            PaginaInicialModel.TemDadosReceitas = receitas.Count > 0;
+            PaginaInicialModel.TemDadosSaldos = saldos.Count > 0;
+            PaginaInicialModel.TemDadosEvolucao = evolucao.Receitas.Any(v => v > 0) || evolucao.Despesas.Any(v => v > 0);
 
             decimal totalReceitas = evolucao.Receitas.Sum();
             decimal totalDespesas = evolucao.Despesas.Sum();
 
-            TotalReceitas = Moeda.Formatar(totalReceitas);
-            TotalDespesas = Moeda.Formatar(totalDespesas);
-            SaldoDoAno = Moeda.Formatar(totalReceitas - totalDespesas);
-            SaldoDaCarteira = Moeda.Formatar(_saldoRepositorio.ObterSaldoDaCarteira(ano));
+            PaginaInicialModel.TotalReceitas = Moeda.Formatar(totalReceitas);
+            PaginaInicialModel.TotalDespesas = Moeda.Formatar(totalDespesas);
+            PaginaInicialModel.SaldoDoAno = Moeda.Formatar(totalReceitas - totalDespesas);
+            PaginaInicialModel.SaldoDaCarteira = Moeda.Formatar(_saldoRepositorio.ObterSaldoDaCarteira(ano));
         }
         catch (Exception ex)
         {
@@ -272,11 +102,7 @@ public class PaginaInicialViewModel : ViewModelBase
         }
     }
 
-    private static ISeries[] CriarSeries(
-        IReadOnlyList<ValorPorCategoria> valores,
-        int limiteDeFatias,
-        double innerRadius = 0,
-        bool mostrarRotulos = false)
+    private static ISeries[] CriarSeries(IReadOnlyList<ValorPorCategoria> valores, int limiteDeFatias, double innerRadius = 0, bool mostrarRotulos = false)
     {
         var fatias = PrepararFatias(valores, limiteDeFatias);
         if (fatias.Count == 0)
@@ -290,7 +116,7 @@ public class PaginaInicialViewModel : ViewModelBase
             {
                 Values = [(double)fatia.Valor],
                 Name = fatia.Nome,
-                Fill = new SolidColorPaint(CoresDasFatias[indice % CoresDasFatias.Length]),
+                Fill = new SolidColorPaint(ListaDeCores.CoresDasFatias[indice % ListaDeCores.CoresDasFatias.Length]),
                 Stroke = new SolidColorPaint(SKColors.Transparent),
                 InnerRadius = innerRadius,
                 ToolTipLabelFormatter = _ => $"{fatia.Nome}: {Moeda.Formatar(fatia.Valor)}",
@@ -359,40 +185,6 @@ public class PaginaInicialViewModel : ViewModelBase
         }
 
         return Math.Max(ultimoMesComMovimento, 1);
-    }
-
-    private static Axis[] CriarEixoX(int mesesVisiveis)
-    {
-        var meses = ListaMesesStrings.ObterListaDeMeses()
-            .Select(m => m.Length > 3 ? m[..3] : m)
-            .Take(mesesVisiveis)
-            .ToArray();
-
-        return
-        [
-            new Axis
-            {
-                Labels = meses,
-                TextSize = 11,
-                LabelsPaint = new SolidColorPaint(SKColors.White),
-                SeparatorsPaint = new SolidColorPaint(SKColor.Parse("#22FFFFFF")) { StrokeThickness = 1 },
-            }
-        ];
-    }
-
-    private static Axis[] CriarEixoY()
-    {
-        return
-        [
-            new Axis
-            {
-                TextSize = 11,
-                MinLimit = 0,
-                LabelsPaint = new SolidColorPaint(SKColors.White),
-                Labeler = valor => valor.ToString("N0", Moeda.CulturaBrasil),
-                SeparatorsPaint = new SolidColorPaint(SKColor.Parse("#22FFFFFF")) { StrokeThickness = 1 },
-            }
-        ];
     }
 
     /// <summary>

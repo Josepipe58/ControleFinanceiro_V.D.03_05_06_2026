@@ -99,28 +99,28 @@
             <Border Grid.Column="0" Style="{StaticResource CartaoPainel}" Margin="0,0,6,0">
                 <StackPanel>
                     <TextBlock Text="RECEITAS NO ANO" Style="{StaticResource RotuloIndicador}"/>
-                    <TextBlock Text="{Binding TotalReceitas}" Style="{StaticResource ValorIndicador}" Foreground="#10E63A"/>
+                    <TextBlock Text="{Binding PaginaInicialModel.TotalReceitas}" Style="{StaticResource ValorIndicador}" Foreground="#10E63A"/>
                 </StackPanel>
             </Border>
 
             <Border Grid.Column="1" Style="{StaticResource CartaoPainel}" Margin="0,0,6,0">
                 <StackPanel>
                     <TextBlock Text="DESPESAS NO ANO" Style="{StaticResource RotuloIndicador}"/>
-                    <TextBlock Text="{Binding TotalDespesas}" Style="{StaticResource ValorIndicador}" Foreground="#EF114E"/>
+                    <TextBlock Text="{Binding PaginaInicialModel.TotalDespesas}" Style="{StaticResource ValorIndicador}" Foreground="#EF114E"/>
                 </StackPanel>
             </Border>
 
             <Border Grid.Column="2" Style="{StaticResource CartaoPainel}" Margin="0,0,6,0">
                 <StackPanel>
                     <TextBlock Text="SALDO DO ANO" Style="{StaticResource RotuloIndicador}"/>
-                    <TextBlock Text="{Binding SaldoDoAno}" Style="{StaticResource ValorIndicador}" Foreground="#F7D807"/>
+                    <TextBlock Text="{Binding PaginaInicialModel.SaldoDoAno}" Style="{StaticResource ValorIndicador}" Foreground="#F7D807"/>
                 </StackPanel>
             </Border>
 
             <Border Grid.Column="3" Style="{StaticResource CartaoPainel}">
                 <StackPanel>
                     <TextBlock Text="SALDO DA CARTEIRA" Style="{StaticResource RotuloIndicador}"/>
-                    <TextBlock Text="{Binding SaldoDaCarteira}" Style="{StaticResource ValorIndicador}" Foreground="#4ADAEC"/>
+                    <TextBlock Text="{Binding PaginaInicialModel.SaldoDaCarteira}" Style="{StaticResource ValorIndicador}" Foreground="#4ADAEC"/>
                 </StackPanel>
             </Border>
         </Grid>
@@ -153,9 +153,9 @@
                     </StackPanel>
 
                     <Grid Grid.Row="1">
-                        <lvc:CartesianChart Series="{Binding SeriesEvolucaoMensal}"
-                                            XAxes="{Binding EixosEvolucaoMensalX}"
-                                            YAxes="{Binding EixosEvolucaoMensalY}"
+                        <lvc:CartesianChart Series="{Binding PaginaInicialModel.SeriesEvolucaoMensal}"
+                                            XAxes="{Binding PaginaInicialModel.EixosEvolucaoMensalX}"
+                                            YAxes="{Binding PaginaInicialModel.EixosEvolucaoMensalY}"
                                             Background="Transparent"
                                             LegendPosition="Top"
                                             TooltipPosition="Top"
@@ -166,7 +166,7 @@
                                             TooltipTextSize="12"/>
 
                         <TextBlock Style="{StaticResource MensagemSemDados}"
-                                   Visibility="{Binding SemDadosEvolucao, Converter={StaticResource BoolParaVisibilidade}}"/>
+                                   Visibility="{Binding PaginaInicialModel.SemDadosEvolucao, Converter={StaticResource BoolParaVisibilidade}}"/>
                     </Grid>
                 </Grid>
             </Border>
@@ -185,7 +185,7 @@
                     </StackPanel>
 
                     <Grid Grid.Row="1">
-                        <lvc:PieChart Series="{Binding SeriesDespesas}" Background="Transparent"
+                        <lvc:PieChart Series="{Binding PaginaInicialModel.SeriesDespesas}" Background="Transparent"
                                       LegendPosition="Right"
                                       TooltipPosition="Top"
                                       LegendTextPaint="{Binding LegendTextPaint}"
@@ -196,7 +196,7 @@
                                       InitialRotation="-90"/>
 
                         <TextBlock Style="{StaticResource MensagemSemDados}"
-                                   Visibility="{Binding SemDadosDespesas, Converter={StaticResource BoolParaVisibilidade}}"/>
+                                   Visibility="{Binding PaginaInicialModel.SemDadosDespesas, Converter={StaticResource BoolParaVisibilidade}}"/>
                     </Grid>
                 </Grid>
             </Border>
@@ -215,7 +215,7 @@
                     </StackPanel>
 
                     <Grid Grid.Row="1">
-                        <lvc:PieChart Series="{Binding SeriesReceitas}" Background="Transparent"
+                        <lvc:PieChart Series="{Binding PaginaInicialModel.SeriesReceitas}" Background="Transparent"
                                       LegendPosition="Right"
                                       TooltipPosition="Top"
                                       LegendTextPaint="{Binding LegendTextPaint}"
@@ -226,7 +226,7 @@
                                       InitialRotation="-90"/>
 
                         <TextBlock Style="{StaticResource MensagemSemDados}"
-                                   Visibility="{Binding SemDadosReceitas, Converter={StaticResource BoolParaVisibilidade}}"/>
+                                   Visibility="{Binding PaginaInicialModel.SemDadosReceitas, Converter={StaticResource BoolParaVisibilidade}}"/>
                     </Grid>
                 </Grid>
             </Border>
@@ -247,7 +247,7 @@
                     </StackPanel>
 
                     <Grid Grid.Row="1">
-                        <lvc:PieChart Series="{Binding SeriesSaldos}" Background="Transparent"
+                        <lvc:PieChart Series="{Binding PaginaInicialModel.SeriesSaldos}" Background="Transparent"
                                       LegendPosition="Right"
                                       TooltipPosition="Top"
                                       LegendTextPaint="{Binding LegendTextPaint}"
@@ -258,7 +258,7 @@
                                       InitialRotation="-90"/>
 
                         <TextBlock Style="{StaticResource MensagemSemDados}"
-                                   Visibility="{Binding SemDadosSaldos, Converter={StaticResource BoolParaVisibilidade}}"/>
+                                   Visibility="{Binding PaginaInicialModel.SemDadosSaldos, Converter={StaticResource BoolParaVisibilidade}}"/>
                     </Grid>
                 </Grid>
             </Border>

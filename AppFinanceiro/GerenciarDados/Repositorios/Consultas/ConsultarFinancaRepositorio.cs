@@ -23,6 +23,15 @@ public class ConsultarFinancaRepositorio
             p.Tipo,
             p.Data,
 
+        }).Union(contexto.TReceita.Where(r => r.NomeCategoria == "Saldo da Carteira").Select(r => new
+        {
+            r.Id,
+            r.NomeCategoria,
+            r.NomeSubcategoria,
+            r.Valor,
+            r.Tipo,
+            r.Data,
+
         }).Union(contexto.TInvestimento.Select(i => new
         {
             i.Id,
@@ -32,7 +41,7 @@ public class ConsultarFinancaRepositorio
             i.Tipo,
             i.Data,
 
-        })).ToList();
+        }))).ToList();
 
         foreach (var item in listaCombinada)
         {

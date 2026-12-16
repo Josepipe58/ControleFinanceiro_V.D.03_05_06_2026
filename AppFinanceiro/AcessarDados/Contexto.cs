@@ -33,7 +33,7 @@ public class Contexto : DbContext
         //Permite sobrescrever a conexão (ambiente/CI) sem recompilar o aplicativo.
         string stringDeConexao =
             Environment.GetEnvironmentVariable("CONTROLE_FINANCEIRO_CONNECTIONSTRING")
-            ?? "Data Source = JOSEPIPE-PC\\FINANCEIRO; Initial Catalog = BancoDeTestes;" +
+            ?? "Data Source = JOSEPIPE-PC\\FINANCEIRO; Initial Catalog = ControleFinanceiro;" +
                "Integrated Security = True; TrustServerCertificate=True";
 
         optionsBuilder.UseSqlServer(stringDeConexao);
