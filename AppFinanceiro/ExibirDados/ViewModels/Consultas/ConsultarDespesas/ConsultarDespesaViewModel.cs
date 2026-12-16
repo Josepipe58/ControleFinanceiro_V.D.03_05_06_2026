@@ -1,5 +1,6 @@
 ﻿using AppFinanceiro.AcessarDados.Entidades;
 using AppFinanceiro.AcessarDados.Entidades.Categorias;
+using AppFinanceiro.AcessarDados.Entidades.Consultas;
 using AppFinanceiro.AcessarDados.Entidades.Subcategorias;
 using AppFinanceiro.ExibirDados.Comandos;
 using AppFinanceiro.ExibirDados.Models;
@@ -28,9 +29,10 @@ public partial class ConsultarDespesaViewModel : ViewModelBase
     public CategoriaDespesaModel CategoriaDespesaModel { get; set; } = new();
     public SubcategoriaDespesaModel SubcategoriaDespesaModel { get; set; } = new();
     public ConsultarDespesaModel ConsultarDespesaModel { get; set; } = new();
+    //public ConsultarDespesaRepositorio ConsultarDespesaRepositorio { get; set; } = new();
 
-    private readonly ObservableCollection<Despesa> _listaDeDespesas = [];
-    public ReadOnlyObservableCollection<Despesa> ListaDeDespesas { get; }
+    private readonly ObservableCollection<ConsultarDespesa> _listaDeDespesas = [];
+    public ReadOnlyObservableCollection<ConsultarDespesa> ListaDeDespesas { get; }
 
     private readonly ObservableCollection<Meses> _listaDeDespesasValores = [];
     public ReadOnlyObservableCollection<Meses> ListaDeDespesasValores { get; }
@@ -111,7 +113,7 @@ public partial class ConsultarDespesaViewModel : ViewModelBase
     public ConsultarDespesaViewModel()
     {
         //Carregar DataGrid de consultar despesas.
-        ListaDeDespesas = new ReadOnlyObservableCollection<Despesa>(_listaDeDespesas);
+        ListaDeDespesas = new ReadOnlyObservableCollection<ConsultarDespesa>(_listaDeDespesas);
 
         //Carregar DataGrid de consultar valores de despesas.
         ListaDeDespesasValores = new ReadOnlyObservableCollection<Meses>(_listaDeDespesasValores);
@@ -172,7 +174,7 @@ public partial class ConsultarDespesaViewModel : ViewModelBase
     {
         try
         {
-            var listaDeDespesas = new ObservableCollection<Despesa>();
+            var listaDeDespesas = new ObservableCollection<ConsultarDespesa>();
             var listaDeDespesasValores = new ObservableCollection<Meses>();
 
             ConsultarDespesaModel.IndiceMes = ConsultarDespesaModel.ListaDeMeses.FindIndex(x => x.Equals(ConsultarDespesaModel.Mes,

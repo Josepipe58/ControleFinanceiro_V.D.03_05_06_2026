@@ -1,273 +1,184 @@
 ﻿using AppFinanceiro.AcessarDados;
-using AppFinanceiro.AcessarDados.Entidades;
+using AppFinanceiro.AcessarDados.Entidades.Consultas;
 using AppFinanceiro.GerenciarDados.Listas;
+using Microsoft.EntityFrameworkCore;
 using System.Collections.ObjectModel;
 
 namespace AppFinanceiro.GerenciarDados.Repositorios.Consultas;
 
 public static class ConsultarDespesaRepositorio
 {
-    public static ObservableCollection<Despesa> ObterListaDeDespesas()
+    const string TipoDespesa = "Despesa";
+
+    /// <summary>
+    /// Lista detalhada de despesas (TDespesa + TPoupanca com Tipo == "Despesa").
+    /// Filtros opcionais são aplicados no banco. Chamada sem argumentos = sem filtro (traz tudo).
+    /// Usa Concat (UNION ALL) e não Union (DISTINCT) para não eliminar linhas
+    /// cujos Ids coincidam entre as duas tabelas.
+    /// </summary>
+    public static ObservableCollection<ConsultarDespesa> ObterListaDeDespesas(
+        string nomeCategoria = null,
+        string nomeSubcategoria = null,
+        int? mes = null,
+        int? ano = null)
     {
-        using var contexto = new Contexto();
-        ObservableCollection<Despesa> listaDeDespesa = [];
-        var listaCombinada = contexto.TDespesa.Select(d => new
+        try
         {
-            d.Id,
-            d.NomeCategoria,
-            d.NomeSubcategoria,
-            d.Valor,
-            d.Tipo,
-            d.Data,
+            bool filtrarCategoria = !string.IsNullOrWhiteSpace(nomeCategoria);
+            bool filtrarSubcategoria = !string.IsNullOrWhiteSpace(nomeSubcategoria);
 
-        }).Union(contexto.TPoupanca.Select(p => new
-        {
-            p.Id,
-            p.NomeCategoria,
-            p.NomeSubcategoria,
-            p.Valor,
-            p.Tipo,
-            p.Data,
+            using var contexto = new Contexto();
+            var queryDespesa = contexto.TDespesa
+                .AsNoTracking()
+                .Where(d => (!filtrarCategoria || d.NomeCategoria == nomeCategoria)
+                    && (!filtrarSubcategoria || d.NomeSubcategoria == nomeSubcategoria)
+                    && (!mes.HasValue || d.Data.Month == mes.Value)
+                    && (!ano.HasValue || d.Data.Year == ano.Value))
+                .Select(d => new ConsultarDespesa
+                {
+                    Id = d.Id,
+                    NomeCategoria = d.NomeCategoria,
+                    NomeSubcategoria = d.NomeSubcategoria,
+                    Valor = d.Valor,
+                    Data = d.Data
+                });
 
-        })).Where(p => p.Tipo == "Despesa").ToList();
+            var queryPoupanca = contexto.TPoupanca
+                .AsNoTracking()
+                .Where(p => p.Tipo == TipoDespesa
+                    && (!filtrarCategoria || p.NomeCategoria == nomeCategoria)
+                    && (!filtrarSubcategoria || p.NomeSubcategoria == nomeSubcategoria)
+                    && (!mes.HasValue || p.Data.Month == mes.Value)
+                    && (!ano.HasValue || p.Data.Year == ano.Value))
+                .Select(p => new ConsultarDespesa
+                {
+                    Id = p.Id,
+                    NomeCategoria = p.NomeCategoria,
+                    NomeSubcategoria = p.NomeSubcategoria,
+                    Valor = p.Valor,
+                    Data = p.Data
+                });
 
-        foreach (var item in listaCombinada)
-        {
-            Despesa despesa = new()
-            {
-                Id = item.Id,
-                NomeCategoria = item.NomeCategoria,
-                NomeSubcategoria = item.NomeSubcategoria,
-                Valor = item.Valor,
-                Tipo = item.Tipo,
-                Data = item.Data,
-            };
-            listaDeDespesa.Add(despesa);
+            return new ObservableCollection<ConsultarDespesa>(queryDespesa
+                .Concat(queryPoupanca)
+                .OrderByDescending(d => d.Data)
+                .ToList());
         }
-        return [.. listaDeDespesa.OrderByDescending(d => d.Data)];
+        catch (Exception ex)
+        {
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
+            return [];
+        }
     }
 
-    public static ListaDeValoresMesAno ConsultarDespesasGeraisAnoAtual()
+    /// <summary>
+    /// Totais mensais + total do período em 2 queries (uma por tabela) com GROUP BY no banco.
+    /// ano == null => todos os anos (sem filtro de ano).
+    /// mes != null => preenche só o mês pedido; TotalAno = total do período filtrado.
+    /// </summary>
+    public static ListaValoresMesAno ConsultarTotais(
+        string nomeCategoria = null,
+        string nomeSubcategoria = null,
+        int? mes = null,
+        int? ano = null)
     {
-        Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
-        using var contexto = new Contexto();
-        int ano = DateTime.Now.Year;
+        try
+        {
+            bool filtrarCategoria = !string.IsNullOrWhiteSpace(nomeCategoria);
+            bool filtrarSubcategoria = !string.IsNullOrWhiteSpace(nomeSubcategoria);
+            using var contexto = new Contexto();
+            var baseDespesa = contexto.TDespesa
+                .AsNoTracking()
+                .Where(d => (!filtrarCategoria || d.NomeCategoria == nomeCategoria)
+                    && (!filtrarSubcategoria || d.NomeSubcategoria == nomeSubcategoria)
+                    && (!mes.HasValue || d.Data.Month == mes.Value)
+                    && (!ano.HasValue || d.Data.Year == ano.Value));
 
-        meses.Preencher(mes =>
-            contexto.TDespesa.Where(d => d.Data.Month == mes && d.Data.Year == ano).Select(d => d.Valor).Sum() +
-            contexto.TPoupanca.Where(p => p.Tipo == "Despesa" && p.Data.Month == mes && p.Data.Year == ano).Select(p => p.Valor).Sum());
+            var basePoupanca = contexto.TPoupanca
+                .AsNoTracking()
+                .Where(p => p.Tipo == TipoDespesa
+                    && (!filtrarCategoria || p.NomeCategoria == nomeCategoria)
+                    && (!filtrarSubcategoria || p.NomeSubcategoria == nomeSubcategoria)
+                    && (!mes.HasValue || p.Data.Month == mes.Value)
+                    && (!ano.HasValue || p.Data.Year == ano.Value));
 
-        meses.TotalAno =
-            contexto.TDespesa.Where(d => d.Data.Year == ano).Select(d => d.Valor).Sum() +
-            contexto.TPoupanca.Where(p => p.Tipo == "Despesa" && p.Data.Year == ano).Select(p => p.Valor).Sum();
+            var totaisDespesa = baseDespesa
+                .GroupBy(d => d.Data.Month)
+                .Select(g => new { Mes = g.Key, Total = g.Sum(x => x.Valor) })
+                .ToList();
 
-        listaDeValoresMesAno.Add(meses);
-        return listaDeValoresMesAno;
+            var totaisPoupanca = basePoupanca
+                .GroupBy(p => p.Data.Month)
+                .Select(g => new { Mes = g.Key, Total = g.Sum(x => x.Valor) })
+                .ToList();
+
+            decimal[] valores = new decimal[13];
+            foreach (var t in totaisDespesa)
+                valores[t.Mes] += t.Total;
+            foreach (var t in totaisPoupanca)
+                valores[t.Mes] += t.Total;
+
+            Meses meses = new()
+            {
+                Janeiro = valores[1],
+                Fevereiro = valores[2],
+                Marco = valores[3],
+                Abril = valores[4],
+                Maio = valores[5],
+                Junho = valores[6],
+                Julho = valores[7],
+                Agosto = valores[8],
+                Setembro = valores[9],
+                Outubro = valores[10],
+                Novembro = valores[11],
+                Dezembro = valores[12],
+                TotalAno = valores.Sum()
+            };
+
+            return [meses];
+        }
+        catch (Exception ex)
+        {
+            Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
+            return [];
+        }
     }
 
-    public static ListaDeValoresMesAno ConsultarPorCategoria(string nomeCategoria)
-    {
-        Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
-        using var contexto = new Contexto();
+    // ---- Wrappers de compatibilidade (delegam ao método unificado) ----
 
-        meses.Preencher(mes =>
-            contexto.TDespesa.Where(d => d.NomeCategoria == nomeCategoria && d.Data.Month == mes).Select(d => d.Valor).Sum() +
-            contexto.TPoupanca.Where(p => p.NomeCategoria == nomeCategoria && p.Tipo == "Despesa" && p.Data.Month == mes).Select(p => p.Valor).Sum());
+    public static ListaValoresMesAno ConsultarDespesasGeraisAnoAtual()
+        => ConsultarTotais(ano: DateTime.Now.Year);
 
-        meses.TotalAno =
-            contexto.TDespesa.Where(d => d.NomeCategoria == nomeCategoria).Select(d => d.Valor).Sum() +
-            contexto.TPoupanca.Where(p => p.NomeCategoria == nomeCategoria && p.Tipo == "Despesa").Select(p => p.Valor).Sum();
+    public static ListaValoresMesAno ConsultarPorCategoria(string nomeCategoria)
+        => ConsultarTotais(nomeCategoria: nomeCategoria);
 
-        listaDeValoresMesAno.Add(meses);
-        return listaDeValoresMesAno;
-    }
+    public static ListaValoresMesAno ConsultarPorCategoriaESubcategoria(string nomeCategoria, string nomeSubcategoria)
+        => ConsultarTotais(nomeCategoria: nomeCategoria, nomeSubcategoria: nomeSubcategoria);
 
-    public static ListaDeValoresMesAno ConsultarPorCategoriaESubcategoria(string nomeCategoria, string nomeSubcategoria)
-    {
-        Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
-        using var contexto = new Contexto();
+    public static ListaValoresMesAno ConsultarPorCategoriaSubcategoriaEMes(string nomeCategoria, string nomeSubcategoria, int mes)
+        => ConsultarTotais(nomeCategoria: nomeCategoria, nomeSubcategoria: nomeSubcategoria, mes: mes);
 
-        meses.Preencher(mes =>
-            contexto.TDespesa.Where(d => d.NomeCategoria == nomeCategoria && d.NomeSubcategoria == nomeSubcategoria
-            && d.Data.Month == mes).Select(d => d.Valor).Sum() +
-            contexto.TPoupanca.Where(p => p.NomeCategoria == nomeCategoria && p.NomeSubcategoria == nomeSubcategoria
-            && p.Tipo == "Despesa" && p.Data.Month == mes).Select(p => p.Valor).Sum());
+    public static ListaValoresMesAno ConsultarPorCategoriaSubcategoriaEAno(string nomeCategoria, string nomeSubcategoria, int ano)
+        => ConsultarTotais(nomeCategoria: nomeCategoria, nomeSubcategoria: nomeSubcategoria, ano: ano);
 
-        meses.TotalAno =
-            contexto.TDespesa.Where(d => d.NomeCategoria == nomeCategoria && d.NomeSubcategoria == nomeSubcategoria)
-            .Select(d => d.Valor).Sum() +
-            contexto.TPoupanca.Where(p => p.NomeCategoria == nomeCategoria && p.NomeSubcategoria == nomeSubcategoria
-            && p.Tipo == "Despesa").Select(p => p.Valor).Sum();
+    public static ListaValoresMesAno ConsultarPorCategoriaSubcategoriaMesEAno(string nomeCategoria, string nomeSubcategoria, int mes, int ano)
+        => ConsultarTotais(nomeCategoria: nomeCategoria, nomeSubcategoria: nomeSubcategoria, mes: mes, ano: ano);
 
-        listaDeValoresMesAno.Add(meses);
-        return listaDeValoresMesAno;
-    }
+    public static ListaValoresMesAno ConsultarPorCategoriaMesEAno(string nomeCategoria, int mes, int ano)
+        => ConsultarTotais(nomeCategoria: nomeCategoria, mes: mes, ano: ano);
 
-    public static ListaDeValoresMesAno ConsultarPorCategoriaSubcategoriaEMes(string nomeCategoria, string nomeSubcategoria, int mes)
-    {
-        Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
-        using var contexto = new Contexto();
+    public static ListaValoresMesAno ConsultarPorCategoriaEMes(string nomeCategoria, int mes)
+        => ConsultarTotais(nomeCategoria: nomeCategoria, mes: mes);
 
-        decimal valorDoMes =
-            contexto.TDespesa.Where(d => d.NomeCategoria == nomeCategoria && d.NomeSubcategoria == nomeSubcategoria
-            && d.Data.Month == mes).Select(d => d.Valor).Sum() +
-            contexto.TPoupanca.Where(p => p.NomeCategoria == nomeCategoria && p.NomeSubcategoria == nomeSubcategoria
-            && p.Tipo == "Despesa" && p.Data.Month == mes).Select(p => p.Valor).Sum();
+    public static ListaValoresMesAno ConsultarPorCategoriaEAno(string nomeCategoria, int ano)
+        => ConsultarTotais(nomeCategoria: nomeCategoria, ano: ano);
 
-        meses[mes] = valorDoMes;
-        meses.TotalAno = valorDoMes;
+    public static ListaValoresMesAno ConsultarPorMesEAno(int mes, int ano)
+        => ConsultarTotais(nomeCategoria: null, mes: mes, ano: ano);
 
-        listaDeValoresMesAno.Add(meses);
-        return listaDeValoresMesAno;
-    }
+    public static ListaValoresMesAno ConsultarPorMes(int mes)
+        => ConsultarTotais(nomeCategoria: null, mes: mes, ano: 0);
 
-    public static ListaDeValoresMesAno ConsultarPorCategoriaSubcategoriaEAno(string nomeCategoria, string nomeSubcategoria, int ano)
-    {
-        Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
-        using var contexto = new Contexto();
-
-        meses.Preencher(mes =>
-            contexto.TDespesa.Where(d => d.NomeCategoria == nomeCategoria && d.NomeSubcategoria == nomeSubcategoria
-            && d.Data.Year == ano && d.Data.Month == mes).Select(d => d.Valor).Sum() +
-            contexto.TPoupanca.Where(p => p.NomeCategoria == nomeCategoria && p.NomeSubcategoria == nomeSubcategoria
-            && p.Tipo == "Despesa" && p.Data.Year == ano && p.Data.Month == mes).Select(p => p.Valor).Sum());
-
-        meses.TotalAno =
-            contexto.TDespesa.Where(d => d.NomeCategoria == nomeCategoria && d.NomeSubcategoria == nomeSubcategoria
-            && d.Data.Year == ano).Select(d => d.Valor).Sum() +
-            contexto.TPoupanca.Where(p => p.NomeCategoria == nomeCategoria && p.NomeSubcategoria == nomeSubcategoria
-            && p.Tipo == "Despesa" && p.Data.Year == ano).Select(p => p.Valor).Sum();
-
-        listaDeValoresMesAno.Add(meses);
-        return listaDeValoresMesAno;
-    }
-
-    public static ListaDeValoresMesAno ConsultarPorCategoriaSubcategoriaMesEAno(string nomeCategoria, string nomeSubcategoria, int mes, int ano)
-    {
-        Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
-        using var contexto = new Contexto();
-
-        decimal valorDoMes =
-            contexto.TDespesa.Where(d => d.NomeCategoria == nomeCategoria && d.NomeSubcategoria == nomeSubcategoria
-            && d.Data.Month == mes && d.Data.Year == ano).Select(d => d.Valor).Sum() +
-            contexto.TPoupanca.Where(p => p.NomeCategoria == nomeCategoria && p.NomeSubcategoria == nomeSubcategoria
-            && p.Tipo == "Despesa" && p.Data.Month == mes && p.Data.Year == ano).Select(p => p.Valor).Sum();
-
-        meses[mes] = valorDoMes;
-        meses.TotalAno = valorDoMes;
-
-        listaDeValoresMesAno.Add(meses);
-        return listaDeValoresMesAno;
-    }
-
-    public static ListaDeValoresMesAno ConsultarPorCategoriaMesEAno(string nomeCategoria, int mes, int ano)
-    {
-        Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
-        using var contexto = new Contexto();
-
-        decimal valorDoMes =
-            contexto.TDespesa.Where(d => d.NomeCategoria == nomeCategoria && d.Data.Month == mes && d.Data.Year == ano).Select(d => d.Valor).Sum() +
-            contexto.TPoupanca.Where(p => p.NomeCategoria == nomeCategoria && p.Tipo == "Despesa" && p.Data.Month == mes && p.Data.Year == ano)
-            .Select(p => p.Valor).Sum();
-
-        meses[mes] = valorDoMes;
-        meses.TotalAno = valorDoMes;
-
-        listaDeValoresMesAno.Add(meses);
-        return listaDeValoresMesAno;
-    }
-
-    public static ListaDeValoresMesAno ConsultarPorCategoriaEMes(string nomeCategoria, int mes)
-    {
-        Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
-        using var contexto = new Contexto();
-
-        decimal valorDoMes =
-            contexto.TDespesa.Where(d => d.NomeCategoria == nomeCategoria && d.Data.Month == mes).Select(d => d.Valor).Sum() +
-            contexto.TPoupanca.Where(p => p.NomeCategoria == nomeCategoria && p.Tipo == "Despesa" && p.Data.Month == mes).Select(p => p.Valor).Sum();
-
-        meses[mes] = valorDoMes;
-        meses.TotalAno = valorDoMes;
-
-        listaDeValoresMesAno.Add(meses);
-        return listaDeValoresMesAno;
-    }
-
-    public static ListaDeValoresMesAno ConsultarPorCategoriaEAno(string nomeCategoria, int ano)
-    {
-        Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
-        using var contexto = new Contexto();
-
-        meses.Preencher(mes =>
-            contexto.TDespesa.Where(d => d.NomeCategoria == nomeCategoria && d.Data.Year == ano && d.Data.Month == mes).Select(d => d.Valor).Sum() +
-            contexto.TPoupanca.Where(p => p.NomeCategoria == nomeCategoria && p.Tipo == "Despesa" && p.Data.Year == ano && p.Data.Month == mes).Select(p => p.Valor).Sum());
-
-        meses.TotalAno =
-            contexto.TDespesa.Where(d => d.NomeCategoria == nomeCategoria && d.Data.Year == ano).Select(d => d.Valor).Sum() +
-            contexto.TPoupanca.Where(p => p.NomeCategoria == nomeCategoria && p.Tipo == "Despesa" && p.Data.Year == ano).Select(p => p.Valor).Sum();
-
-        listaDeValoresMesAno.Add(meses);
-        return listaDeValoresMesAno;
-    }
-
-    public static ListaDeValoresMesAno ConsultarPorMesEAno(int mes, int ano)
-    {
-        Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
-        using var contexto = new Contexto();
-
-        decimal valorDoMes =
-            contexto.TDespesa.Where(d => d.Data.Month == mes && d.Data.Year == ano).Select(d => d.Valor).Sum() +
-            contexto.TPoupanca.Where(p => p.Tipo == "Despesa" && p.Data.Month == mes && p.Data.Year == ano).Select(p => p.Valor).Sum();
-
-        meses[mes] = valorDoMes;
-        meses.TotalAno = valorDoMes;
-
-        listaDeValoresMesAno.Add(meses);
-        return listaDeValoresMesAno;
-    }
-
-    public static ListaDeValoresMesAno ConsultarPorMes(int mes)
-    {
-        Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
-        using var contexto = new Contexto();
-
-        decimal valorDoMes =
-            contexto.TDespesa.Where(d => d.Data.Month == mes).Select(d => d.Valor).Sum() +
-            contexto.TPoupanca.Where(p => p.Tipo == "Despesa" && p.Data.Month == mes).Select(p => p.Valor).Sum();
-
-        meses[mes] = valorDoMes;
-        meses.TotalAno = valorDoMes;
-
-        listaDeValoresMesAno.Add(meses);
-        return listaDeValoresMesAno;
-    }
-
-    public static ListaDeValoresMesAno ConsultarPorAno(int ano)
-    {
-        Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
-        using var contexto = new Contexto();
-
-        meses.Preencher(mes =>
-            contexto.TDespesa.Where(d => d.Data.Year == ano && d.Data.Month == mes).Select(d => d.Valor).Sum() +
-            contexto.TPoupanca.Where(p => p.Tipo == "Despesa" && p.Data.Month == mes && p.Data.Year == ano).Select(p => p.Valor).Sum());
-
-        meses.TotalAno =
-            contexto.TDespesa.Where(d => d.Data.Year == ano).Select(d => d.Valor).Sum() +
-            contexto.TPoupanca.Where(p => p.Tipo == "Despesa" && p.Data.Year == ano).Select(p => p.Valor).Sum();
-
-        listaDeValoresMesAno.Add(meses);
-        return listaDeValoresMesAno;
-    }
+    public static ListaValoresMesAno ConsultarPorAno(int ano)
+        => ConsultarTotais(nomeCategoria: null, mes: 0, ano: ano);
 }

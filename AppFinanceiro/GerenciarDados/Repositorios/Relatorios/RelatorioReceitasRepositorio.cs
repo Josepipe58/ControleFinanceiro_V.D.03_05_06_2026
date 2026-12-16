@@ -10,10 +10,10 @@ public static class RelatorioReceitasRepositorio
     private static readonly string[] receitaCreditosPoupanca = ["Receita", "Créditos da Poupança"];
     private static readonly string[] saldoDaCarteiraReceita = ["Saldo da Carteira", "Receita"];
 
-    public static ListaDeValoresMesAno RelatorioDeBenefíciosDoINSS(int ano)
+    public static ListaValoresMesAno RelatorioDeBenefíciosDoINSS(int ano)
     {
         Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
+        ListaValoresMesAno listaDeValoresMesAno = [];
         using var contexto = new Contexto();
 
         meses.Preencher(mes =>
@@ -30,10 +30,10 @@ public static class RelatorioReceitasRepositorio
         return listaDeValoresMesAno;
     }
 
-    public static ListaDeValoresMesAno RelatorioDeTodasAsReceitas(int ano)
+    public static ListaValoresMesAno RelatorioDeTodasAsReceitas(int ano)
     {
         Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
+        ListaValoresMesAno listaDeValoresMesAno = [];
         using var contexto = new Contexto();
 
         meses.Preencher(mes =>
@@ -50,10 +50,10 @@ public static class RelatorioReceitasRepositorio
         return listaDeValoresMesAno;
     }
 
-    public static ListaDeValoresMesAno RelatorioDeDescontosNoBeneficioDoINSS(int ano)
+    public static ListaValoresMesAno RelatorioDeDescontosNoBeneficioDoINSS(int ano)
     {
         Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
+        ListaValoresMesAno listaDeValoresMesAno = [];
         using var contexto = new Contexto();
 
         meses.Preencher(mes =>
@@ -70,10 +70,10 @@ public static class RelatorioReceitasRepositorio
         return listaDeValoresMesAno;
     }
 
-    public static ListaDeValoresMesAno RelatorioDoFluxoDeCaixaReceitasMenosDespesas(int ano)
+    public static ListaValoresMesAno RelatorioDoFluxoDeCaixaReceitasMenosDespesas(int ano)
     {
         Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
+        ListaValoresMesAno listaDeValoresMesAno = [];
         using var contexto = new Contexto();
 
         meses.Preencher(mes =>
@@ -92,10 +92,10 @@ public static class RelatorioReceitasRepositorio
         return listaDeValoresMesAno;
     }
 
-    public static ListaDeValoresMesAno RelatorioDoSaldoDaCarteiraPorMesEAno(int ano)
+    public static ListaValoresMesAno RelatorioDoSaldoDaCarteiraPorMesEAno(int ano)
     {
         Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
+        ListaValoresMesAno listaDeValoresMesAno = [];
         using var contexto = new Contexto();
 
         // Janeiro e Fevereiro usam a receita "Saldo da Carteira/Receita";

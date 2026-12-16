@@ -10,10 +10,10 @@ public static class RelatorioPoupancaRepositorio
     private static readonly string[] receitaCreditosPoupanca = ["Receita", "Créditos da Poupança"];
     private static readonly string[] receitaCreditosInvestimento = ["Receita de Investimentos", "Créditos de Investimentos"];
 
-    public static ListaDeValoresMesAno RelatorioDoSaldoTotalDaPoupancaReceitasEInvestimentos(int ano)
+    public static ListaValoresMesAno RelatorioDoSaldoTotalDaPoupancaReceitasEInvestimentos(int ano)
     {
         Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
+        ListaValoresMesAno listaDeValoresMesAno = [];
         using var contexto = new Contexto();
 
         decimal SaldoAnteriorDoMes(int mes) =>
@@ -42,10 +42,10 @@ public static class RelatorioPoupancaRepositorio
         return listaDeValoresMesAno;
     }
 
-    public static ListaDeValoresMesAno RelatorioDoSaldoTotalDaPoupanca(int ano)
+    public static ListaValoresMesAno RelatorioDoSaldoTotalDaPoupanca(int ano)
     {
         Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
+        ListaValoresMesAno listaDeValoresMesAno = [];
         using var contexto = new Contexto();
 
         decimal SaldoAnteriorDoMes(int mes) =>
@@ -70,10 +70,10 @@ public static class RelatorioPoupancaRepositorio
         return listaDeValoresMesAno;
     }
 
-    public static ListaDeValoresMesAno RelatorioDosJurosDaPoupanca(int ano)
+    public static ListaValoresMesAno RelatorioDosJurosDaPoupanca(int ano)
     {
         Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
+        ListaValoresMesAno listaDeValoresMesAno = [];
         using var contexto = new Contexto();
 
         meses.Preencher(mes =>
@@ -90,10 +90,10 @@ public static class RelatorioPoupancaRepositorio
         return listaDeValoresMesAno;
     }
 
-    public static ListaDeValoresMesAno RelatorioDosRendimentosEntreDepositosJurosESaques(int ano)
+    public static ListaValoresMesAno RelatorioDosRendimentosEntreDepositosJurosESaques(int ano)
     {
         Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
+        ListaValoresMesAno listaDeValoresMesAno = [];
         using var contexto = new Contexto();
 
         meses.Preencher(mes =>
@@ -110,10 +110,10 @@ public static class RelatorioPoupancaRepositorio
         return listaDeValoresMesAno;
     }
 
-    public static ListaDeValoresMesAno RelatorioDePagamentosETranferencias(int ano)
+    public static ListaValoresMesAno RelatorioDePagamentosETranferencias(int ano)
     {
         Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
+        ListaValoresMesAno listaDeValoresMesAno = [];
         using var contexto = new Contexto();
 
         meses.Preencher(mes =>

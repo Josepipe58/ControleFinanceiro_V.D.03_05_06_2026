@@ -3,4 +3,4 @@
 namespace AppFinanceiro.GerenciarDados.Listas;
 
 //Lista de relatórios e consultas de valores por mês e ano.
-public class ListaDeValoresMesAno : ObservableCollection<Meses> { }
+public class ListaValoresMesAno : ObservableCollection<Meses> { }

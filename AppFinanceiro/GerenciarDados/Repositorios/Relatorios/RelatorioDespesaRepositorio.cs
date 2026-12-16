@@ -8,10 +8,10 @@ public static class RelatorioDespesaRepositorio
     private static readonly string[] despesasExtrasInformatica = ["Despesas Extra", "Informática"];
     private static readonly string[] caridadeDespExtrasInfo = ["Caridade", "Despesas Extra", "Informática"];
 
-    public static ListaDeValoresMesAno RelatorioDeDespesasGerais(int ano)
+    public static ListaValoresMesAno RelatorioDeDespesasGerais(int ano)
     {
         Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
+        ListaValoresMesAno listaDeValoresMesAno = [];
         using var contexto = new Contexto();
 
         meses.Preencher(mes =>
@@ -26,10 +26,10 @@ public static class RelatorioDespesaRepositorio
         return listaDeValoresMesAno;
     }
 
-    public static ListaDeValoresMesAno RelatorioDeDespesasNormais(int ano)
+    public static ListaValoresMesAno RelatorioDeDespesasNormais(int ano)
     {
         Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
+        ListaValoresMesAno listaDeValoresMesAno = [];
         using var contexto = new Contexto();
 
         decimal DespesasDoMes(int mes) =>
@@ -52,10 +52,10 @@ public static class RelatorioDespesaRepositorio
         return listaDeValoresMesAno;
     }
 
-    public static ListaDeValoresMesAno RelatorioDeDespesasExtras(int ano)
+    public static ListaValoresMesAno RelatorioDeDespesasExtras(int ano)
     {
         Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
+        ListaValoresMesAno listaDeValoresMesAno = [];
         using var contexto = new Contexto();
 
         meses.Preencher(mes =>
@@ -70,10 +70,10 @@ public static class RelatorioDespesaRepositorio
         return listaDeValoresMesAno;
     }
 
-    public static ListaDeValoresMesAno RelatorioDeDespesasDeCaridade(int ano)
+    public static ListaValoresMesAno RelatorioDeDespesasDeCaridade(int ano)
     {
         Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
+        ListaValoresMesAno listaDeValoresMesAno = [];
         using var contexto = new Contexto();
 
         meses.Preencher(mes =>

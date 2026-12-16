@@ -8,10 +8,10 @@ public static class RelatorioInvestimentoRepositorio
     private static readonly string[] saldoDeInvestimento = ["Saldo Anterior de Investimentos", "Juros de Investimentos", "Depósito"];
     private static readonly string[] jurosInvestimentoDeposito = ["Juros de Investimentos", "Depósito"];
 
-    public static ListaDeValoresMesAno RelatorioDoSaldoTotalDeInvestimentos(int ano)
+    public static ListaValoresMesAno RelatorioDoSaldoTotalDeInvestimentos(int ano)
     {
         Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
+        ListaValoresMesAno listaDeValoresMesAno = [];
         using var contexto = new Contexto();
 
         decimal EntradasDoMes(int mes)
@@ -40,10 +40,10 @@ public static class RelatorioInvestimentoRepositorio
         return listaDeValoresMesAno;
     }
 
-    public static ListaDeValoresMesAno RelatorioDosJurosDeInvestimentos(int ano)
+    public static ListaValoresMesAno RelatorioDosJurosDeInvestimentos(int ano)
     {
         Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
+        ListaValoresMesAno listaDeValoresMesAno = [];
         using var contexto = new Contexto();
 
         meses.Preencher(mes =>
@@ -60,10 +60,10 @@ public static class RelatorioInvestimentoRepositorio
         return listaDeValoresMesAno;
     }
 
-    public static ListaDeValoresMesAno RelatorioDeJurosDaPoupancaEInvestimentos(int ano)
+    public static ListaValoresMesAno RelatorioDeJurosDaPoupancaEInvestimentos(int ano)
     {
         Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
+        ListaValoresMesAno listaDeValoresMesAno = [];
         using var contexto = new Contexto();
 
         meses.Preencher(mes =>

@@ -60,10 +60,10 @@ public class ConsultarFinancaRepositorio
             .OrderByDescending(p => p.Data).ToList()];
     }
 
-    public static ListaDeValoresMesAno ConsultarSaldoTotalDaPoupancaReceitasEInvestimentos(int ano)
+    public static ListaValoresMesAno ConsultarSaldoTotalDaPoupancaReceitasEInvestimentos(int ano)
     {
         Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
+        ListaValoresMesAno listaDeValoresMesAno = [];
         using var contexto = new Contexto();
 
         decimal SaldoAnteriorDoMes(int mes) =>
@@ -92,10 +92,10 @@ public class ConsultarFinancaRepositorio
         return listaDeValoresMesAno;
     }
 
-    public static ListaDeValoresMesAno ConsultarPorCategoria(string nomeCategoria)
+    public static ListaValoresMesAno ConsultarPorCategoria(string nomeCategoria)
     {
         Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
+        ListaValoresMesAno listaDeValoresMesAno = [];
         using var contexto = new Contexto();
 
         meses.Preencher(mes =>
@@ -110,10 +110,10 @@ public class ConsultarFinancaRepositorio
         return listaDeValoresMesAno;
     }
 
-    public static ListaDeValoresMesAno ConsultarPorCategoriaESubcategoria(string nomeCategoria, string nomeSubcategoria)
+    public static ListaValoresMesAno ConsultarPorCategoriaESubcategoria(string nomeCategoria, string nomeSubcategoria)
     {
         Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
+        ListaValoresMesAno listaDeValoresMesAno = [];
         using var contexto = new Contexto();
 
         meses.Preencher(mes =>
@@ -132,10 +132,10 @@ public class ConsultarFinancaRepositorio
         return listaDeValoresMesAno;
     }
 
-    public static ListaDeValoresMesAno ConsultarPorCategoriaSubcategoriaEMes(string nomeCategoria, string nomeSubcategoria, int mes)
+    public static ListaValoresMesAno ConsultarPorCategoriaSubcategoriaEMes(string nomeCategoria, string nomeSubcategoria, int mes)
     {
         Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
+        ListaValoresMesAno listaDeValoresMesAno = [];
         using var contexto = new Contexto();
 
         decimal valorDoMes =
@@ -151,10 +151,10 @@ public class ConsultarFinancaRepositorio
         return listaDeValoresMesAno;
     }
 
-    public static ListaDeValoresMesAno ConsultarPorCategoriaSubcategoriaEAno(string nomeCategoria, string nomeSubcategoria, int ano)
+    public static ListaValoresMesAno ConsultarPorCategoriaSubcategoriaEAno(string nomeCategoria, string nomeSubcategoria, int ano)
     {
         Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
+        ListaValoresMesAno listaDeValoresMesAno = [];
         using var contexto = new Contexto();
 
         meses.Preencher(mes =>
@@ -173,10 +173,10 @@ public class ConsultarFinancaRepositorio
         return listaDeValoresMesAno;
     }
 
-    public static ListaDeValoresMesAno ConsultarPorCategoriaSubcategoriaMesEAno(string nomeCategoria, string nomeSubcategoria, int mes, int ano)
+    public static ListaValoresMesAno ConsultarPorCategoriaSubcategoriaMesEAno(string nomeCategoria, string nomeSubcategoria, int mes, int ano)
     {
         Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
+        ListaValoresMesAno listaDeValoresMesAno = [];
         using var contexto = new Contexto();
 
         decimal valorDoMes =
@@ -192,10 +192,10 @@ public class ConsultarFinancaRepositorio
         return listaDeValoresMesAno;
     }
 
-    public static ListaDeValoresMesAno ConsultarPorCategoriaMesEAno(string nomeCategoria, int mes, int ano)
+    public static ListaValoresMesAno ConsultarPorCategoriaMesEAno(string nomeCategoria, int mes, int ano)
     {
         Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
+        ListaValoresMesAno listaDeValoresMesAno = [];
         using var contexto = new Contexto();
 
         decimal valorDoMes =
@@ -209,10 +209,10 @@ public class ConsultarFinancaRepositorio
         return listaDeValoresMesAno;
     }
 
-    public static ListaDeValoresMesAno ConsultarPorCategoriaEMes(string nomeCategoria, int mes)
+    public static ListaValoresMesAno ConsultarPorCategoriaEMes(string nomeCategoria, int mes)
     {
         Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
+        ListaValoresMesAno listaDeValoresMesAno = [];
         using var contexto = new Contexto();
 
         decimal valorDoMes =
@@ -226,10 +226,10 @@ public class ConsultarFinancaRepositorio
         return listaDeValoresMesAno;
     }
 
-    public static ListaDeValoresMesAno ConsultarPorCategoriaEAno(string nomeCategoria, int ano)
+    public static ListaValoresMesAno ConsultarPorCategoriaEAno(string nomeCategoria, int ano)
     {
         Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
+        ListaValoresMesAno listaDeValoresMesAno = [];
         using var contexto = new Contexto();
 
         meses.Preencher(mes =>
@@ -244,10 +244,10 @@ public class ConsultarFinancaRepositorio
         return listaDeValoresMesAno;
     }
 
-    public static ListaDeValoresMesAno ConsultarPorMesEAno(int mes, int ano)
+    public static ListaValoresMesAno ConsultarPorMesEAno(int mes, int ano)
     {
         Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
+        ListaValoresMesAno listaDeValoresMesAno = [];
         using var contexto = new Contexto();
 
         decimal valorDoMes =
@@ -261,10 +261,10 @@ public class ConsultarFinancaRepositorio
         return listaDeValoresMesAno;
     }
 
-    public static ListaDeValoresMesAno ConsultarPorMes(int mes)
+    public static ListaValoresMesAno ConsultarPorMes(int mes)
     {
         Meses meses = new();
-        ListaDeValoresMesAno listaDeValoresMesAno = [];
+        ListaValoresMesAno listaDeValoresMesAno = [];
         using var contexto = new Contexto();
 
         decimal valorDoMes =
