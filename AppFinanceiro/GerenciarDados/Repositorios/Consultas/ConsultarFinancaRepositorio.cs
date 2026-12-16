@@ -7,8 +7,8 @@ namespace AppFinanceiro.GerenciarDados.Repositorios.Consultas;
 
 public class ConsultarFinancaRepositorio
 {
-    private static readonly string[] rendaCreditosPoupanca = ["Renda", "Créditos da Poupança"];
-    private static readonly string[] rendaCreditosInvestimento = ["Renda de Investimentos", "Créditos de Investimentos"];
+    private static readonly string[] rendaCreditosPoupanca = ["Receita", "Créditos da Poupança"];
+    private static readonly string[] rendaCreditosInvestimento = ["Receita de Investimentos", "Créditos de Investimentos"];
 
     public static ObservableCollection<Poupanca> ObterListaDeFinancas()
     {

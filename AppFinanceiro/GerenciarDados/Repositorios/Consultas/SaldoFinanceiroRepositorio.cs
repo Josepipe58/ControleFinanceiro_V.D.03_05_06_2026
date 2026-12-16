@@ -12,7 +12,7 @@ namespace AppFinanceiro.GerenciarDados.Repositorios.Consultas;
 public class SaldoFinanceiroRepositorio
 {
     private static readonly string[] despesaDebito = { "Despesa", "Débito" };
-    private static readonly string[] rendaCreditosPoupanca = { "Renda", "Créditos da Poupança" };
+    private static readonly string[] rendaCreditosPoupanca = { "Receita", "Créditos da Poupança" };
     private static readonly string[] saldoJurosDepositos = { "Saldo Anterior de Investimentos", "Juros de Investimentos", "Depósito" };
 
     public decimal ObterSaldoDaCarteira(int? ano)

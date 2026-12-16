@@ -5,10 +5,10 @@ namespace AppFinanceiro.GerenciarDados.Repositorios.Relatorios;
 
 public static class RelatorioReceitasRepositorio
 {
-    private static readonly string[] rendaAposentadoriaEDecimoTerceiro = ["Aposentadoria", "Décimo Terceiro"];
-    private static readonly string[] rendaTotal = ["Renda", "Renda de Investimentos"];
-    private static readonly string[] rendaCreditosPoupanca = ["Renda", "Créditos da Poupança"];
-    private static readonly string[] saldoDaCarteiraRenda = ["Saldo da Carteira", "Renda"];
+    private static readonly string[] AposentadoriaEDecimoTerceiro = ["Aposentadoria", "Décimo Terceiro"];
+    private static readonly string[] receitaTotal = ["Receita", "Receita de Investimentos"];
+    private static readonly string[] receitaCreditosPoupanca = ["Receita", "Créditos da Poupança"];
+    private static readonly string[] saldoDaCarteiraReceita = ["Saldo da Carteira", "Receita"];
 
     public static ListaDeValoresMesAno RelatorioDeBenefíciosDoINSS(int ano)
     {
@@ -18,12 +18,12 @@ public static class RelatorioReceitasRepositorio
 
         meses.Preencher(mes =>
             contexto.TReceita
-                .Where(r => r.Data.Year == ano && rendaAposentadoriaEDecimoTerceiro.Contains(r.NomeSubcategoria) && r.Data.Month == mes)
+                .Where(r => r.Data.Year == ano && AposentadoriaEDecimoTerceiro.Contains(r.NomeSubcategoria) && r.Data.Month == mes)
                 .Select(r => r.Valor).Sum());
 
         meses.TotalAno =
             contexto.TReceita
-                .Where(r => r.Data.Year == ano && rendaAposentadoriaEDecimoTerceiro.Contains(r.NomeSubcategoria))
+                .Where(r => r.Data.Year == ano && AposentadoriaEDecimoTerceiro.Contains(r.NomeSubcategoria))
                 .Select(r => r.Valor).Sum();
 
         listaDeValoresMesAno.Add(meses);
@@ -38,12 +38,12 @@ public static class RelatorioReceitasRepositorio
 
         meses.Preencher(mes =>
             contexto.TReceita
-                .Where(r => r.Data.Year == ano && rendaTotal.Contains(r.NomeCategoria) && r.Data.Month == mes)
+                .Where(r => r.Data.Year == ano && receitaTotal.Contains(r.NomeCategoria) && r.Data.Month == mes)
                 .Select(r => r.Valor).Sum());
 
         meses.TotalAno =
             contexto.TReceita
-                .Where(r => r.Data.Year == ano && rendaTotal.Contains(r.NomeCategoria))
+                .Where(r => r.Data.Year == ano && receitaTotal.Contains(r.NomeCategoria))
                 .Select(r => r.Valor).Sum();
 
         listaDeValoresMesAno.Add(meses);
@@ -78,13 +78,13 @@ public static class RelatorioReceitasRepositorio
 
         meses.Preencher(mes =>
             contexto.TReceita
-                .Where(r => r.Data.Year == ano && rendaTotal.Contains(r.NomeCategoria) && r.Data.Month == mes)
+                .Where(r => r.Data.Year == ano && receitaTotal.Contains(r.NomeCategoria) && r.Data.Month == mes)
                 .Select(r => r.Valor).Sum() -
             (contexto.TPoupanca.Where(p => p.Data.Year == ano && p.Tipo == "Despesa" && p.Data.Month == mes).Select(p => p.Valor).Sum() +
              contexto.TDespesa.Where(d => d.Data.Year == ano && d.Data.Month == mes).Select(d => d.Valor).Sum()));
 
         meses.TotalAno =
-            contexto.TReceita.Where(r => r.Data.Year == ano && rendaTotal.Contains(r.NomeCategoria)).Select(r => r.Valor).Sum() -
+            contexto.TReceita.Where(r => r.Data.Year == ano && receitaTotal.Contains(r.NomeCategoria)).Select(r => r.Valor).Sum() -
             (contexto.TPoupanca.Where(p => p.Data.Year == ano && p.Tipo == "Despesa").Select(p => p.Valor).Sum() +
              contexto.TDespesa.Where(d => d.Data.Year == ano && d.Tipo == "Despesa").Select(d => d.Valor).Sum());
 
@@ -98,19 +98,19 @@ public static class RelatorioReceitasRepositorio
         ListaDeValoresMesAno listaDeValoresMesAno = [];
         using var contexto = new Contexto();
 
-        // Janeiro e Fevereiro usam a receita "Saldo da Carteira/Renda";
-        // de março em diante o saldo é atualizado pela poupança "Renda".
+        // Janeiro e Fevereiro usam a receita "Saldo da Carteira/Receita";
+        // de março em diante o saldo é atualizado pela poupança "Receita".
         decimal MovimentoPorReceita(int mes) =>
-            (contexto.TReceita.Where(r => r.Data.Year == ano && saldoDaCarteiraRenda.Contains(r.NomeCategoria) && r.Data.Month == mes).Select(r => r.Valor).Sum() +
+            (contexto.TReceita.Where(r => r.Data.Year == ano && saldoDaCarteiraReceita.Contains(r.NomeCategoria) && r.Data.Month == mes).Select(r => r.Valor).Sum() +
              contexto.TPoupanca.Where(p => p.Data.Year == ano && p.NomeSubcategoria == "Saque" && p.Data.Month == mes).Select(p => p.Valor).Sum()) -
             (contexto.TDespesa.Where(d => d.Data.Year == ano && d.Data.Month == mes).Select(d => d.Valor).Sum() +
-             contexto.TPoupanca.Where(p => p.Data.Year == ano && rendaCreditosPoupanca.Contains(p.NomeCategoria) && p.Data.Month == mes).Select(p => p.Valor).Sum());
+             contexto.TPoupanca.Where(p => p.Data.Year == ano && receitaCreditosPoupanca.Contains(p.NomeCategoria) && p.Data.Month == mes).Select(p => p.Valor).Sum());
 
         decimal MovimentoPorPoupanca(int mes) =>
-            (contexto.TPoupanca.Where(p => p.Data.Year == ano && p.NomeCategoria == "Renda" && p.Data.Month == mes).Select(p => p.Valor).Sum() +
+            (contexto.TPoupanca.Where(p => p.Data.Year == ano && p.NomeCategoria == "Receita" && p.Data.Month == mes).Select(p => p.Valor).Sum() +
              contexto.TPoupanca.Where(p => p.Data.Year == ano && p.NomeSubcategoria == "Saque" && p.Data.Month == mes).Select(p => p.Valor).Sum()) -
             (contexto.TDespesa.Where(d => d.Data.Year == ano && d.Data.Month == mes).Select(d => d.Valor).Sum() +
-             contexto.TPoupanca.Where(p => p.Data.Year == ano && rendaCreditosPoupanca.Contains(p.NomeCategoria) && p.Data.Month == mes).Select(p => p.Valor).Sum());
+             contexto.TPoupanca.Where(p => p.Data.Year == ano && receitaCreditosPoupanca.Contains(p.NomeCategoria) && p.Data.Month == mes).Select(p => p.Valor).Sum());
 
         decimal saldoAcumulado = 0m;
         meses.Preencher(mes =>

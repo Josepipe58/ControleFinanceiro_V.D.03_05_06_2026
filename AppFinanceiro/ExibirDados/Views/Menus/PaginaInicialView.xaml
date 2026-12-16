@@ -211,7 +211,7 @@
 
                     <StackPanel Grid.Row="0">
                         <TextBlock Text="Origem das receitas" Style="{StaticResource TituloGrafico}"/>
-                        <TextBlock Text="De onde veio a renda do ano" Style="{StaticResource SubtituloGrafico}"/>
+                        <TextBlock Text="De onde veio as receitas do ano" Style="{StaticResource SubtituloGrafico}"/>
                     </StackPanel>
 
                     <Grid Grid.Row="1">

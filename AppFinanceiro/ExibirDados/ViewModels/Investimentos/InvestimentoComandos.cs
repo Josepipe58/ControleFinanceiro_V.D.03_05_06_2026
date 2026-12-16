@@ -47,15 +47,15 @@ public partial class InvestimentoViewModel // InvestimentoComandos
                         Tipo = investimentoModel.Tipo,
                         Data = investimentoModel.Data,
                     };
-                    if (investimentoModel.NomeCategoria == "Renda de Investimentos")
+                    if (investimentoModel.NomeCategoria == "Receita de Investimentos")
                     {
                         try
                         {
                             InvestimentoRepositorio investimentoRepositorio = new();
                             ReceitaRepositorio receitaRepositorio = new();
-                            if (investimentoModel.NomeCategoria == "Renda de Investimentos")//Não mudar esses dois ifs senão dá erro.
+                            if (investimentoModel.NomeCategoria == "Receita de Investimentos")//Não mudar esses dois ifs senão dá erro.
                                 receitaRepositorio.Adicionar(receita);
-                            if (investimentoModel.NomeCategoria == "Renda de Investimentos")
+                            if (investimentoModel.NomeCategoria == "Receita de Investimentos")
                                 investimentoRepositorio.Adicionar(investimento);
 
                             MessageBox.Show("O registro de Receita foi adicionado com sucesso. Código do registro: " + receita.Id + "\n" +

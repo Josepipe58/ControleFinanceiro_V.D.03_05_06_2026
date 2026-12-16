@@ -9,7 +9,7 @@ public static class ListaTiposOperacoes
             "Crédito",
             "Despesa",
             "Débito",
-            "Receita",               
+            "Renda",               
             "Saldo Anterior"
 
         };
@@ -33,7 +33,7 @@ public static class ListaTiposOperacoes
         var listaDetipos = new List<string>()
         {
             "Crédito",
-            "Receita",
+            "Renda",
             "Carteira",
             "Saldo Anterior"
         };

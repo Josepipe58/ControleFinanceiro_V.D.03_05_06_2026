@@ -47,15 +47,15 @@ public partial class PoupancaViewModel //PoupancaComandos
                         Tipo = poupancaModel.Tipo,
                         Data = poupancaModel.Data,
                     };
-                    if (poupancaModel.NomeCategoria == "Renda")
+                    if (poupancaModel.NomeCategoria == "Receita")
                     {
                         try
                         {
                             PoupancaRepositorio poupancaRepositorio = new();
                             ReceitaRepositorio receitaRepositorio = new();
-                            if (poupancaModel.NomeCategoria == "Renda")//Não mudar esses dois ifs senão dá erro.
+                            if (poupancaModel.NomeCategoria == "Receita")//Não mudar esses dois ifs senão dá erro.
                                 receitaRepositorio.Adicionar(receita);
-                            if (poupancaModel.NomeCategoria == "Renda")
+                            if (poupancaModel.NomeCategoria == "Receita")
                                 poupancaRepositorio.Adicionar(poupanca);
 
                             MessageBox.Show("O registro de Receita foi adicionado com sucesso. Código do registro: " + receita.Id + "\n" +
