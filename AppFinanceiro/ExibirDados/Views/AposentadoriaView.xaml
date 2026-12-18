@@ -30,7 +30,7 @@
 
                 <Label Content="Data" Style="{DynamicResource LabelTransparente}" Margin="115,75,0,0"/>
 
-                <Label Content="IndiceDoAumento" Style="{DynamicResource LabelTransparente}" Margin="560,75,0,0"/>
+                <Label Content="IndiceAumento" Style="{DynamicResource LabelTransparente}" Margin="560,75,0,0"/>
 
                 <Label Content="Valor do Aumento" Style="{DynamicResource LabelTransparente}" Margin="750,75,0,0"/>
 
@@ -46,7 +46,7 @@
                          Text="{Binding AposentadoriaModel.Id, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
 
                 <TextBox Style="{DynamicResource TextBoxRoxo}" Margin="565,105,0,0" Width="170" Height="40"
-                         Text="{Binding AposentadoriaModel.IndiceDoAumento, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                         Text="{Binding AposentadoriaModel.IndiceAumento, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                     <b:Interaction.Triggers>
                         <b:EventTrigger EventName="KeyDown">
                             <b:InvokeCommandAction Command="{Binding ComandoCalcularReajusteAposentadoria}" 
@@ -55,8 +55,8 @@
                     </b:Interaction.Triggers>
                 </TextBox>
 
-                <TextBox x:Name="TxtValorDoAumento" Style="{DynamicResource TextBoxRoxo}" Margin="760,105,0,0" Width="170" Height="40"
-                         Text="{Binding AposentadoriaModel.ValorDoAumento, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBox x:Name="TxtValorAumento" Style="{DynamicResource TextBoxRoxo}" Margin="760,105,0,0" Width="170" Height="40"
+                         Text="{Binding AposentadoriaModel.ValorAumento, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
 
                 <TextBox Style="{DynamicResource TextBoxRoxo}" Margin="955,105,0,0" Width="170" Height="40"
                          Text="{Binding AposentadoriaModel.AtualizarValor, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
@@ -69,7 +69,7 @@
                 </TextBox>
 
                 <TextBox Width="215" Style="{DynamicResource TxtBrancoEBordaAzul}" Margin="1145,105,0,0" Height="40"
-                         Text="{Binding AposentadoriaModel.ValorDoBeneficio, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, 
+                         Text="{Binding AposentadoriaModel.ValorBeneficio, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, 
                          StringFormat=\{0:C2\}}"/>
 
                 <!--| Calendário |-->
@@ -79,7 +79,7 @@
                 <!--| ComboBox de Categorias |-->
                 <ComboBox Style="{DynamicResource ComboBoxRoxo}" Height="40" Width="200" Margin="345,105,0,0"
                           Text="{Binding AposentadoriaModel.ValorAnoAnterior, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                          ItemsSource="{Binding ListaDeAposentadorias}" DisplayMemberPath="ValorDoBeneficio" SelectedValuePath="Id"                              
+                          ItemsSource="{Binding ListaDeAposentadorias}" DisplayMemberPath="ValorBeneficio" SelectedValuePath="Id"                              
                           SelectedIndex="0" />
 
                 <!--| Botões |-->
@@ -104,13 +104,13 @@
                         <DataGridTextColumn Header="Código" Binding="{Binding Id, StringFormat=\{0:D4\}}" Width="100"
                                             ElementStyle="{StaticResource CentralizarNumeros}"/>
                         <DataGridTextColumn Header="Data" Binding="{Binding Data, StringFormat=\{0:dd/MM/yyyy\}}" Width="160"/>
-                        <DataGridTextColumn Header="Índice do Aumento(%)" Binding="{Binding IndiceDoAumento, StringFormat=\{0:N2\} %}" Width="230"
+                        <DataGridTextColumn Header="Índice do Aumento(%)" Binding="{Binding IndiceAumento, StringFormat=\{0:N2\} %}" Width="230"
                                             ElementStyle="{StaticResource CentralizarNumeros}"/>
-                        <DataGridTextColumn Header="Valor do Aumento" Binding="{Binding ValorDoAumento, StringFormat=\{0:C2\}}" Width="210"
+                        <DataGridTextColumn Header="Valor do Aumento" Binding="{Binding ValorAumento, StringFormat=\{0:C2\}}" Width="210"
                                             ElementStyle="{StaticResource CentralizarNumeros}"/>
                         <DataGridTextColumn Header="Atualizar Valor" Binding="{Binding AtualizarValor, StringFormat=\{0:C2\}}" Width="150"
                                             ElementStyle="{StaticResource CentralizarNumeros}"/>
-                        <DataGridTextColumn Header="Valor da Aposentadoria" Binding="{Binding ValorDoBeneficio, StringFormat=\{0:C2\}}" Width="220"
+                        <DataGridTextColumn Header="Valor da Aposentadoria" Binding="{Binding ValorBeneficio, StringFormat=\{0:C2\}}" Width="220"
                                             ElementStyle="{StaticResource CentralizarNumeros}"/>
                     </DataGrid.Columns>
                     <b:Interaction.Triggers>

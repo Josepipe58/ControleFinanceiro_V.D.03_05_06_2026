@@ -26,25 +26,25 @@ public class AposentadoriaModel : ViewModelBase
         }
     }
 
-    private string _indiceDoAumento;
-    public string IndiceDoAumento
+    private string _indiceAumento;
+    public string IndiceAumento
     {
-        get => _indiceDoAumento;
+        get => _indiceAumento;
         set
         {
-            _indiceDoAumento = value;
-            OnPropertyChanged(nameof(IndiceDoAumento));
+            _indiceAumento = value;
+            OnPropertyChanged(nameof(IndiceAumento));
         }
     }
 
-    private string _valorDoAumento;
-    public string ValorDoAumento
+    private string _valorAumento;
+    public string ValorAumento
     {
-        get => _valorDoAumento;
+        get => _valorAumento;
         set
         {
-            _valorDoAumento = value;
-            OnPropertyChanged(nameof(ValorDoAumento));
+            _valorAumento = value;
+            OnPropertyChanged(nameof(ValorAumento));
         }
     }
 
@@ -59,14 +59,14 @@ public class AposentadoriaModel : ViewModelBase
         }
     }
 
-    private string _valorDoBeneficio;
-    public string ValorDoBeneficio
+    private string _valorBeneficio;
+    public string ValorBeneficio
     {
-        get => _valorDoBeneficio;
+        get => _valorBeneficio;
         set
         {
-            _valorDoBeneficio = value;
-            OnPropertyChanged(nameof(ValorDoBeneficio));
+            _valorBeneficio = value;
+            OnPropertyChanged(nameof(ValorBeneficio));
         }
     }
 

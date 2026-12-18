@@ -12,14 +12,14 @@ public class Aposentadoria
     public DateTime Data { get; set; }
 
     [Column(TypeName = "decimal(10, 2)")]
-    public decimal IndiceDoAumento { get; set; }
+    public decimal IndiceAumento { get; set; }
 
     [Column(TypeName = "decimal(10, 2)")]
-    public decimal ValorDoAumento { get; set; }
+    public decimal ValorAumento { get; set; }
 
     [Column(TypeName = "decimal(10, 2)")]
     public decimal AtualizarValor { get; set; }
 
     [Column(TypeName = "decimal(10, 2)")]
-    public decimal ValorDoBeneficio { get; set; }
+    public decimal ValorBeneficio { get; set; }
 }

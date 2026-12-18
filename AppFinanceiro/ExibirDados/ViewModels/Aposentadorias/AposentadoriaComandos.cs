@@ -23,7 +23,7 @@ public partial class AposentadoriaViewModel //AposentadoriaComandos
                 AposentadoriaModel aposentadoriaModel = new();
                 aposentadoriaModel = AposentadoriaModel;
 
-                if (aposentadoriaModel.Id == 0 && !string.IsNullOrEmpty(aposentadoriaModel.IndiceDoAumento))
+                if (aposentadoriaModel.Id == 0 && !string.IsNullOrEmpty(aposentadoriaModel.IndiceAumento))
                 {
                     try
                     {
@@ -31,10 +31,10 @@ public partial class AposentadoriaViewModel //AposentadoriaComandos
                         Aposentadoria aposentadoria = new()
                         {
                             Data = aposentadoriaModel.Data,
-                            IndiceDoAumento = Moeda.ParsearPercentual(aposentadoriaModel.IndiceDoAumento),
-                            ValorDoAumento = Moeda.Parsear(aposentadoriaModel.ValorDoAumento),
+                            IndiceAumento = Moeda.ParsearPercentual(aposentadoriaModel.IndiceAumento),
+                            ValorAumento = Moeda.Parsear(aposentadoriaModel.ValorAumento),
                             AtualizarValor = Moeda.Parsear(aposentadoriaModel.AtualizarValor),
-                            ValorDoBeneficio = Moeda.Parsear(aposentadoriaModel.ValorDoBeneficio),
+                            ValorBeneficio = Moeda.Parsear(aposentadoriaModel.ValorBeneficio),
                         };
                         aposentadoriaRepositorio.Adicionar(aposentadoria);
                         Mensagens.SucessoAoAdicionar(aposentadoria.Id);
@@ -45,7 +45,7 @@ public partial class AposentadoriaViewModel //AposentadoriaComandos
                         Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                     }
                 }
-                else if (aposentadoriaModel.Id > 0 && !string.IsNullOrEmpty(aposentadoriaModel.IndiceDoAumento))
+                else if (aposentadoriaModel.Id > 0 && !string.IsNullOrEmpty(aposentadoriaModel.IndiceAumento))
                 {
                     Mensagens.ErroAoAdicionar();
                     return;
@@ -70,7 +70,7 @@ public partial class AposentadoriaViewModel //AposentadoriaComandos
                 AposentadoriaModel aposentadoriaModel = new();
                 aposentadoriaModel = AposentadoriaModel;
 
-                if (aposentadoriaModel.Id > 0 && !string.IsNullOrEmpty(aposentadoriaModel.IndiceDoAumento))
+                if (aposentadoriaModel.Id > 0 && !string.IsNullOrEmpty(aposentadoriaModel.IndiceAumento))
                 {
                     try
                     {
@@ -79,10 +79,10 @@ public partial class AposentadoriaViewModel //AposentadoriaComandos
                         {
                             Id = aposentadoriaModel.Id,
                             Data = aposentadoriaModel.Data,
-                            IndiceDoAumento = Moeda.ParsearPercentual(aposentadoriaModel.IndiceDoAumento),
-                            ValorDoAumento = Moeda.Parsear(aposentadoriaModel.ValorDoAumento),
+                            IndiceAumento = Moeda.ParsearPercentual(aposentadoriaModel.IndiceAumento),
+                            ValorAumento = Moeda.Parsear(aposentadoriaModel.ValorAumento),
                             AtualizarValor = Moeda.Parsear(aposentadoriaModel.AtualizarValor),
-                            ValorDoBeneficio = Moeda.Parsear(aposentadoriaModel.ValorDoBeneficio),
+                            ValorBeneficio = Moeda.Parsear(aposentadoriaModel.ValorBeneficio),
                         };
                         aposentadoriaRepositorio.Editar(aposentadoria);
                         Mensagens.SucessoAoEditar(aposentadoria.Id);
@@ -93,7 +93,7 @@ public partial class AposentadoriaViewModel //AposentadoriaComandos
                         Mensagens.ErroDeExcecaoENomeDoMetodo(ex);
                     }
                 }
-                else if (aposentadoriaModel.Id == 0 && !string.IsNullOrEmpty(aposentadoriaModel.IndiceDoAumento))
+                else if (aposentadoriaModel.Id == 0 && !string.IsNullOrEmpty(aposentadoriaModel.IndiceAumento))
                 {
                     Mensagens.ErroAoEditarOuExcluir();
                     return;
@@ -119,7 +119,7 @@ public partial class AposentadoriaViewModel //AposentadoriaComandos
                 AposentadoriaModel aposentadoriaModel = new();
                 aposentadoriaModel = AposentadoriaModel;
 
-                if (aposentadoriaModel.Id > 0 && !string.IsNullOrEmpty(aposentadoriaModel.IndiceDoAumento))
+                if (aposentadoriaModel.Id > 0 && !string.IsNullOrEmpty(aposentadoriaModel.IndiceAumento))
                 {
                     MessageBoxResult resultado = Mensagens.ConfirmarExcluir(aposentadoriaModel.Id);
                     if (resultado == MessageBoxResult.No)
@@ -144,7 +144,7 @@ public partial class AposentadoriaViewModel //AposentadoriaComandos
                         return;
                     }
                 }
-                else if (aposentadoriaModel.Id == 0 && !string.IsNullOrEmpty(aposentadoriaModel.IndiceDoAumento))
+                else if (aposentadoriaModel.Id == 0 && !string.IsNullOrEmpty(aposentadoriaModel.IndiceAumento))
                 {
                     Mensagens.ErroAoEditarOuExcluir();
                     return;
@@ -184,11 +184,11 @@ public partial class AposentadoriaViewModel //AposentadoriaComandos
                 {
                     AposentadoriaModel.Id = aposentadoria.Id;
                     AposentadoriaModel.Data = aposentadoria.Data;
-                    AposentadoriaModel.IndiceDoAumento = Moeda.FormatarPercentual(aposentadoria.IndiceDoAumento);
-                    AposentadoriaModel.ValorDoAumento = Moeda.Formatar(aposentadoria.ValorDoAumento);
+                    AposentadoriaModel.IndiceAumento = Moeda.FormatarPercentual(aposentadoria.IndiceAumento);
+                    AposentadoriaModel.ValorAumento = Moeda.Formatar(aposentadoria.ValorAumento);
                     AposentadoriaModel.AtualizarValor = Moeda.Formatar(aposentadoria.AtualizarValor);
-                    AposentadoriaModel.ValorDoBeneficio = Moeda.Formatar(aposentadoria.ValorDoBeneficio);
-                    AposentadoriaModel.ValorAnoAnterior = Moeda.Formatar(aposentadoria.ValorDoBeneficio);
+                    AposentadoriaModel.ValorBeneficio = Moeda.Formatar(aposentadoria.ValorBeneficio);
+                    AposentadoriaModel.ValorAnoAnterior = Moeda.Formatar(aposentadoria.ValorBeneficio);
                 }
             });
             return _comandoDuploClickAposentadoria;
@@ -212,13 +212,13 @@ public partial class AposentadoriaViewModel //AposentadoriaComandos
                         {
                             txt.Text = Moeda.FormatarPercentual(percentual);
                             // Atualiza o valor no ViewModel
-                            AposentadoriaModel.IndiceDoAumento = txt.Text;
+                            AposentadoriaModel.IndiceAumento = txt.Text;
 
                             decimal saldoAnterior = Moeda.Parsear(AposentadoriaModel.ValorAnoAnterior);
-                            decimal valorDoAumento = saldoAnterior * percentual / 100m;
+                            decimal valorAumento = saldoAnterior * percentual / 100m;
 
-                            AposentadoriaModel.ValorDoAumento = Moeda.Formatar(valorDoAumento);
-                            AposentadoriaModel.ValorDoBeneficio = Moeda.Formatar(saldoAnterior + valorDoAumento);
+                            AposentadoriaModel.ValorAumento = Moeda.Formatar(valorAumento);
+                            AposentadoriaModel.ValorBeneficio = Moeda.Formatar(saldoAnterior + valorAumento);
                         }
                     }
                 }
@@ -240,9 +240,9 @@ public partial class AposentadoriaViewModel //AposentadoriaComandos
                 {
                     if (!string.IsNullOrEmpty(AposentadoriaModel.AtualizarValor))
                     {
-                        decimal beneficio = Moeda.Parsear(AposentadoriaModel.ValorDoBeneficio);
+                        decimal beneficio = Moeda.Parsear(AposentadoriaModel.ValorBeneficio);
                         decimal atualizarValor = Moeda.Parsear(AposentadoriaModel.AtualizarValor);
-                        AposentadoriaModel.ValorDoBeneficio = Moeda.Formatar(beneficio + atualizarValor);
+                        AposentadoriaModel.ValorBeneficio = Moeda.Formatar(beneficio + atualizarValor);
                     }
                     else
                     {

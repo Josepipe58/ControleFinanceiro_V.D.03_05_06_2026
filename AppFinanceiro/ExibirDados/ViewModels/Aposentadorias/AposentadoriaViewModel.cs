@@ -46,15 +46,15 @@ public partial class AposentadoriaViewModel : ViewModelBase
     {
         AposentadoriaModel.Id = 0;
         AposentadoriaModel.Data = DateTime.Now;
-        AposentadoriaModel.IndiceDoAumento = null;
-        AposentadoriaModel.ValorDoAumento = null;
+        AposentadoriaModel.IndiceAumento = null;
+        AposentadoriaModel.ValorAumento = null;
         AposentadoriaModel.AtualizarValor = null;
-        AposentadoriaModel.ValorDoBeneficio = null;
+        AposentadoriaModel.ValorBeneficio = null;
 
         CarregarListaDeAposentadorias();
 
         if (ListaDeAposentadorias.Count > 0)
-            AposentadoriaModel.ValorAnoAnterior = Moeda.Formatar(ListaDeAposentadorias[0].ValorDoBeneficio);
+            AposentadoriaModel.ValorAnoAnterior = Moeda.Formatar(ListaDeAposentadorias[0].ValorBeneficio);
     }
 
     public override void Dispose()
